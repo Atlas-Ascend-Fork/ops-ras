@@ -5,7 +5,7 @@
 
 算子运行过程中，如果出现算子执行失败、精度异常等问题，可以打印各阶段信息，如Kernel中间结果，进行问题分析和定位。
 
-### 1、Host侧日志获取方式
+### Host侧日志获取方式
 
 * **plog获取**
 
@@ -27,8 +27,11 @@
 
    通过aclGetRecentErrMsg接口（参见[《Runtime运行时API》](https://hiascend.com/document/redirect/CannCommunityCppApi)）获取aclnn接口调用过程中的异常信息，使用方法如下：
 
-   ```bash
-   printf(aclGetRecentErrMsg());
+   ```cpp
+   const char *errMsg = aclGetRecentErrMsg();
+   if (errMsg != nullptr) {
+       printf("%s\n", errMsg);
+   }
    ```
 
    打印错误信息样例如下：
@@ -37,7 +40,7 @@
    [PID:646612] 2026-01-24-11:53:44.671.727 AclNN_Parameter_Error(EZ1001): Expected a proper Tensor but got null for argument addmmTennsor.self.
    ```
 
-### 2、Kernel调试
+### Kernel调试
 
 * **printf**
 
@@ -68,11 +71,11 @@
 
 算子运行过程中，如果出现算子执行失败、精度异常等问题，可以打印各阶段信息，如Kernel中间结果，进行问题分析和定位。
 
-### 1、Host侧日志获取方式
+### Host侧日志获取方式
 
-   见AI Core算子[Host侧日志获取方式](#1host侧日志获取方式)。
+   见AI Core算子[Host侧日志获取方式](#host侧日志获取方式)。
 
-### 2、Kernel调试
+### Kernel调试
 
 * **KERNEL\_LOG宏**
 
@@ -102,7 +105,7 @@
 
   int64_t num_elements = input0->NumElements();
   // 打印输入元素个数
-  KERNEL_LOG_INFO("Num of elements is %ld", data_size);
+  KERNEL_LOG_INFO("Num of elements is %ld", num_elements);
   ```
 
 ## 性能调优

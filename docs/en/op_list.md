@@ -37,5 +37,35 @@ All operator categories and operator lists provided by the project are as follow
     <td>AI Core</td>
     <td>Performs fault detection on a precomputed matrix multiplication result based on V-ABFT.</td>
   </tr>
+  <tr>
+    <td>Reliability</td>
+    <td><a href="../../reliability/crypto">crypto</a></td>
+    <td>-</td>
+    <td>√</td>
+    <td>√</td>
+    <td>-</td>
+    <td>AI CPU</td>
+    <td>Calls the AI CPU encryption/decryption operator and executes according to the input parameters.</td>
+  </tr>
+  <tr>
+    <td>Reliability</td>
+    <td><a href="../../reliability/obfuscation_setup">obfuscation_setup</a></td>
+    <td>-</td>
+    <td>√</td>
+    <td>√</td>
+    <td>-</td>
+    <td>AI CPU</td>
+    <td>Completes the resource initialization and release of the model obfuscation engine.</td>
+  </tr>
+  <tr>
+    <td>Reliability</td>
+    <td><a href="../../reliability/obfuscation_calculate">obfuscation_calculate</a></td>
+    <td>-</td>
+    <td>√</td>
+    <td>√</td>
+    <td>-</td>
+    <td>AI CPU</td>
+    <td>Sends tensors to the model obfuscation engine for obfuscation processing.</td>
+  </tr>
 </tbody>
 </table>

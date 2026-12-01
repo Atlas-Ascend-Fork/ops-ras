@@ -35,7 +35,7 @@ bash build.sh --help
 
 | Parameter Name              | Optional/Required  | Parameter Description                                                                        |
 |------------------|--------|-----------------------------------------------------------------------------|
-| -j${n}           | Optional     | Specifies the number of compilation threads. ${n} is the specific number of threads. The default value is 8 (such as -j8). If the number of threads exceeds the number of CPU cores, it will be automatically adjusted to the number of CPU cores.   |
+| -j${n}           | Optional     | Specifies the number of compilation threads. ${n} is the specific number of threads. The default value is the smaller of the logical CPU count and 32 (for example, -j8). Explicitly passed values are used as-is without truncation.   |
 | -v               | Optional     | View CMake compilation configuration information.                                                              |
 | -O${n}           | Optional     | Specifies the compilation optimization level. Supports O0/O1/O2/O3 (such as -O3). ${n} is the optimization level identifier.                                |
 | -u               | Optional     | Enables unit test (UT) compilation mode and compiles all UT targets.                                                    |

@@ -21,7 +21,7 @@ When performing broadcast calculations, you generally need to understand the fol
   > Note:
   > In this scenario, you only need to ensure broadcasting in a certain dimension. For example, when calculating a+b, where a.shape=(1, 3) and b.shape=(3, 1), both arrays will be broadcast to a.shape=(3, 3) and b.shape=(3, 3).
 
-- Rule 3: If the number of dimensions between arrays is inconsistent, and neither has a dimension equal to 1, an error will be reported.
+- Rule 3: First pad the dimensions according to Rule 1, then compare each axis: broadcasting is invalid only when the corresponding axis lengths are neither equal nor 1.
 
 Based on the above rules, the broadcast process generally first expands dimensions according to **Rule 1**, and then stretches the shape according to **Rule 2**. Specific examples are as follows:
 

@@ -25,8 +25,8 @@
 
 - API function: initializes and releases resources for the PMCC model obfuscation engine.
 
-   - Resource initialization: establishes a socket connection with the PMCC obfuscation engine CA, initializes the CA and TA, and returns the socket connection descriptor.
-   - Resource release: disconnects the socket connection with the PMCC obfuscation engine CA.
+   - Resource initialization: establishes a socket connection with the model obfuscation engine CA, initializes the model obfuscation engine CA and TA, and returns the socket connection descriptor.
+   - Resource release: disconnects the socket connection with the model obfuscation engine CA.
 
 - Background: The PMCC (Privacy and Model Confidential Computing) model obfuscation feature uses the TrustZone trusted execution environment in CPU cores to isolate and store obfuscation factors, derive obfuscation masks, and perform dynamic mask addition. Based on the NPU TrustZone, the PMCC builds the model obfuscation engine CA (Client Application in the general OS) and the model obfuscation engine TA (Trusted Application in the TEE OS). To enable the model to access the model obfuscation engine TA during inference execution, the AICPU operator mechanism and the on-card localhost socket of the NPU are used for relay.
 
@@ -87,7 +87,7 @@ aclnnStatus aclnnObfuscationSetup(
         <td>fdToClose (int32_t)</td>
         <td>Input</td>
         <td>Socket connection descriptor to be closed.</td>
-        <td>When cmd is set to 3, enter the fd returned by this operator when cmd is set to 1. Otherwise, enter 0.</td>
+        <td>When cmd is set to 16, enter the fd returned by this operator when cmd is set to 1 or 2. Otherwise, enter 0.</td>
         <td>INT32</td>
         <td>-</td>
         <td>-</td>
@@ -372,7 +372,7 @@ int main() {
   int32_t cmd = 1;
   int32_t threadNum = 4;
   aclTensor* fd = nullptr;
-  std::vector<float> fdHostData = {-1};
+  std::vector<int32_t> fdHostData = {-1};
 
   // Create fd aclTensor
   ret = CreateAclTensor(fdHostData, fdShape, &fdDeviceAddr, aclDataType::ACL_INT32, &fd);
@@ -417,7 +417,7 @@ int main() {
   void *yDeviceAddr = nullptr;
 
   int32_t fdInput = fdData[0];
-  int32_t param = 4;
+  int32_t param = 0;
   aclTensor *x = nullptr;
   int32_t cmd2 = 1;
   aclTensor *y = nullptr;
@@ -471,7 +471,7 @@ int main() {
   modelObfSeedId = 0;
   dataObfSeedId = 0;
   cmd = 16;
-  threadNum = 4;
+  threadNum = 0;
 
   // 11. Call the CANN operator library API. Replace with the specific API name.
   uint64_t workspaceSize3 = 0;

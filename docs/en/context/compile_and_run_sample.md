@@ -17,7 +17,7 @@ This chapter uses a co-located development and runtime environment, where the ma
 
     The CMake file example is as follows. Please modify according to the actual situation:
 
-    ```bash
+    ```cmake
     # Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
 
     # CMake lowest version requirement
@@ -38,7 +38,6 @@ This chapter uses a co-located development and runtime environment, where the ma
     add_executable(opapi_test
                    test_aclnn_add_example.cpp)
 
-    # Set ASCEND_PATH (CANN software package directory, please modify according to the actual path) and INCLUDE_BASE_DIR (header file directory)
     if(NOT "$ENV{ASCEND_CUSTOM_PATH}" STREQUAL "")
         set(ASCEND_PATH $ENV{ASCEND_CUSTOM_PATH})
     else()
@@ -53,12 +52,15 @@ This chapter uses a co-located development and runtime environment, where the ma
     # Set linked library file path
     target_link_libraries(opapi_test PRIVATE
                           ${ASCEND_PATH}/lib64/libascendcl.so
-                          ${ASCEND_PATH}/lib64/librasopbase.so
+                          ${ASCEND_PATH}/lib64/libnnopbase.so
                           ${ASCEND_PATH}/lib64/libopapi_ras.so)
 
     # The executable file is in the bin directory under the CMakeLists file directory
     install(TARGETS opapi_test DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
     ```
+
+    - `ASCEND_PATH`: CANN software package directory. Modify it according to the actual installation path; it defaults to the `ASCEND_CUSTOM_PATH` environment variable, or `/usr/local/Ascend/cann` when the variable is not set.
+    - `INCLUDE_BASE_DIR`: CANN header file directory, which defaults to `${ASCEND_PATH}/include`.
 
 ## Compilation and Running
 
@@ -98,7 +100,7 @@ This chapter uses a co-located development and runtime environment, where the ma
 
           Taking the running result of AddExample as an example, the output is similar to the following:
 
-          ```bash
+          ```output
           result[0] is: 1.200000
           result[1] is: 2.200000
           result[2] is: 3.200000
@@ -112,7 +114,7 @@ This chapter uses a co-located development and runtime environment, where the ma
           If the execution result reports an error and the expected result does not appear, you can use the aclGetRecentErrMsg interface to obtain the specific error information.
           Example of obtaining exception information when calling `aclnnAddExampleGetWorkspaceSize` fails:
 
-          ```bash
+          ```cpp
           // selfX is nullptr
           ret = aclnnAddExampleGetWorkspaceSize(selfX, selfY, out, &workspaceSize, &executor);
           CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnAddExampleGetWorkspaceSize failed. ERROR: %d\n[ERROR msg]%s", ret, aclGetRecentErrMsg()); return ret);
@@ -120,7 +122,7 @@ This chapter uses a co-located development and runtime environment, where the ma
 
           The above null pointer construction problem obtains error information as shown below:
 
-          ```bash
+          ```output
           aclnnAddExampleGetWorkspaceSize failed. ERROR: 161001
           [ERROR msg][PID:xxxx] xxx(timestamp) AclNN_Parameter_Error(EZ1001): Expected a proper Tensor but got null for an input argument.
           ```

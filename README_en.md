@@ -35,11 +35,11 @@ Note that to ensure smooth custom development of your source code, select the ma
 
 ## ⬇️Source Code Download
 
-After the environment is ready, download the branch source code matching the CANN version. The general command is as follows. Replace `${tag_version}` with the branch tag name. Take the 9.0.0 branch source code download as an example:
+After the environment is ready, download the branch source code matching the CANN version. The general command is as follows. Replace `${tag_version}` with the branch tag name. Take the v9.0.0 tag source code download as an example:
 
 ```bash
 # General command: git clone -b ${tag_version} https://gitcode.com/cann/ops-ras.git
-git clone -b 9.0.0 https://gitcode.com/cann/ops-ras.git
+git clone -b v9.0.0 https://gitcode.com/cann/ops-ras.git
 ```
 
 > Note: If the matching branch source code already exists in the environment, **you can skip this step**. For example, CANNLab provides the source code matching the latest CANN version by default.

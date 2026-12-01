@@ -102,12 +102,16 @@
 
     ```bash
     # 卸载命令
-    ./${install_path}/cann/share/info/ops_ras/script/uninstall.sh
+    "${install_path}/cann/share/info/ops_ras/script/uninstall.sh"
     ```
 
 ### ops-ras静态库
 
 > 说明：Ascend 950PR&950DT系列产品暂不支持使用静态库。
+>
+> 说明：ops-ras 静态库依赖 ops-legacy 静态库和 ops-math 静态库。请先准备上述静态库，解压后将各自的 `lib64`、`include` 目录统一汇总到 `${static_lib_path}` 目录。
+>
+> 说明：ops-legacy 静态库 `cann-${soc_name}-ops-legacy-static_${cann_version}_linux-${arch}.tar.gz` 可从 [下载链接](https://ascend.devcloud.huaweicloud.com/artifactory/cann-run-release/software/master) 获取；ops-ras 与 ops-math 静态库通过各自源码编译生成。
 
 1. **编译ops-ras静态库**
 
@@ -151,15 +155,15 @@
     使用示例如下，仅供参考：
 
     ```bash
-    g++ ${file} -I ${TEST_PATH}/include -L ${TEST_PATH} -L ${ASCEND_HOME_PATH}/lib64 -Wl,--allow-multiple-definition \
+    g++ ${file} -I ${static_lib_path}/include -L ${static_lib_path}/lib64 -L ${ASCEND_HOME_PATH}/lib64 -Wl,--allow-multiple-definition \
     -Wl,--start-group -lcann_ras_static -lcann_math_static -lcann_legacy_static -Wl,--end-group -lgraph -lgraph_base \
    -lpthread -lmmpa -lmetadef -lascendalog -lregister -lopp_registry -lops_base -lascendcl -ltiling_api -lplatform \
    -ldl -lc_sec -lnnopbase -lruntime -lerror_manager -lunified_dlog -o ${exec_name}
    ```
 
-   \$\{file\}表示aclnn测试代码源文件；\$\{TEST\_PATH\}表示静态库解压路径；\$\{ASCEND\_HOME\_PATH\}已通过环境变量配置，表示CANN toolkit包安装路径，一般为\$\{install\_path\}/cann；\$\{exec\_name\}表示最终可执行文件的名字。
+   \$\{file\}表示aclnn测试代码源文件；\$\{static\_lib\_path\}表示静态库解压路径；\$\{ASCEND\_HOME\_PATH\}已通过环境变量配置，表示CANN toolkit包安装路径，一般为\$\{install\_path\}/cann；\$\{exec\_name\}表示最终可执行文件的名字。
 
-   其中lcann\_ras\_static、lmetadef等表示算子依赖的底层库文件，可在CANN toolkit包获取。
+   其中lcann\_ras\_static、lcann\_math\_static、lcann\_legacy\_static 来自统一静态库路径 ${static_lib_path}；lgraph、lmetadef 等底层库文件可从 CANN toolkit 包获取。
 
 ## 本地验证
 
@@ -220,7 +224,7 @@
 
 # 方式1: 编译并执行指定算子和对应功能的UT测试用例（选其一）
 
-  bash build.sh -u --[opapi|ophost|opkernel] --ops=add_example
+  bash build.sh -u --ophost --ops=add_example   # 可按需替换为 --opapi 或 --opkernel
 
 # 方式2: 编译并执行所有的UT测试用例
 
@@ -232,15 +236,15 @@
 
 # 方式4: 编译并执行对应功能的UT测试用例（选其一）
 
-# bash build.sh -u --[opapi|ophost|opkernel]
+# bash build.sh -u --ophost   # 可按需替换为 --opapi 或 --opkernel
 
 # 方式5: 编译对应功能的UT测试用例但不执行（选其一）
 
-# bash build.sh -u --noexec --[opapi|ophost|opkernel]
+# bash build.sh -u --noexec --ophost   # 可按需替换为 --opapi 或 --opkernel
 
 # 方式6: 执行UT测试用例时可指定soc编译
 
-# bash build.sh -u --[opapi|ophost|opkernel] [--soc=${soc_version}]
+# bash build.sh -u --ophost --soc=ascend910b   # 可按需替换为 --opapi 或 --opkernel
 
     ```
 

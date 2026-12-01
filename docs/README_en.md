@@ -6,30 +6,30 @@ The Docs directory structure is described as follows:
 
 ```text
 ├── zh
-  ├── context                            # Public documents, such as terminology, basic concepts, and so on
-  ├── debug                              # Operator debugging guidance documents
-  │   ├── cann_sim.md
-  │   ├── op_debug_prof.md
-  │   └── ...
-  ├── develop                            # Operator development guidance documents
-  │   ├── aicore_develop_guide.md
-  │   ├── aicpu_develop_guide.md
-  │   ├── cross_platform_migration_guide.md
-  │   ├── graph_develop_guide.md
-  │   └── ...
-  ├── figures                            # Image directory
-  ├── install                            # Environment installation and compilation guidance documents
-  │   ├── build.md
-  │   ├── compile.md
-  │   ├── dir_structure.md
-  │   ├── quick_install.md
-  │   └── ...
-  ├── invocation                         # Operator invocation guidance documents (including aclnn invocation, graph mode invocation, and so on)
-  │   ├── quick_op_invocation.md
-  │   ├── op_invocation.md
-  │   └── ...
-  ├── op_api_list.md                     # Complete operator interface list (aclnn)
-  ├── op_list.md                         # Complete operator list
+│   ├── context                            # Public documents, such as terminology, basic concepts, and so on
+│   ├── debug                              # Operator debugging guidance documents
+│   │   ├── cann_sim.md
+│   │   ├── op_debug_prof.md
+│   │   └── ...
+│   ├── develop                            # Operator development guidance documents
+│   │   ├── aicore_develop_guide.md
+│   │   ├── aicpu_develop_guide.md
+│   │   ├── cross_platform_migration_guide.md
+│   │   ├── graph_develop_guide.md
+│   │   └── ...
+│   ├── figures                            # Image directory
+│   ├── install                            # Environment installation and compilation guidance documents
+│   │   ├── build.md
+│   │   ├── compile.md
+│   │   ├── dir_structure.md
+│   │   ├── quick_install.md
+│   │   └── ...
+│   ├── invocation                         # Operator invocation guidance documents (including aclnn invocation, graph mode invocation, and so on)
+│   │   ├── quick_op_invocation.md
+│   │   ├── op_invocation.md
+│   │   └── ...
+│   ├── op_api_list.md                     # Complete operator interface list (aclnn)
+│   └── op_list.md                         # Complete operator list
 ├── CONTRIBUTING_DOCS.md                 # Documentation contribution guide
 ├── QUICKSTART.md                        # Quick start
 └── README.md

@@ -6,30 +6,30 @@ Docs目录结构说明如下：
 
 ```text
 ├── zh
-  ├── context                            # 公共文档，如术语、基础概念等
-  ├── debug                              # 算子调试指导文档
-  │   ├── cann_sim.md
-  │   ├── op_debug_prof.md
-  │   └── ...
-  ├── develop                            # 算子开发指导文档
-  │   ├── aicore_develop_guide.md
-  │   ├── aicpu_develop_guide.md
-  │   ├── cross_platform_migration_guide.md
-  │   ├── graph_develop_guide.md
-  │   └── ...
-  ├── figures                            # 图片目录
-  ├── install                            # 环境安装和编译指导文档
-  │   ├── build.md
-  │   ├── compile.md
-  │   ├── dir_structure.md
-  │   ├── quick_install.md
-  │   └── ...
-  ├── invocation                         # 算子调用指导文档（包括aclnn调用、图模式调用等）
-  │   ├── quick_op_invocation.md
-  │   ├── op_invocation.md
-  │   └── ...
-  ├── op_api_list.md                     # 全量算子接口列表（aclnn）
-  ├── op_list.md                         # 全量算子列表
+│   ├── context                            # 公共文档，如术语、基础概念等
+│   ├── debug                              # 算子调试指导文档
+│   │   ├── cann_sim.md
+│   │   ├── op_debug_prof.md
+│   │   └── ...
+│   ├── develop                            # 算子开发指导文档
+│   │   ├── aicore_develop_guide.md
+│   │   ├── aicpu_develop_guide.md
+│   │   ├── cross_platform_migration_guide.md
+│   │   ├── graph_develop_guide.md
+│   │   └── ...
+│   ├── figures                            # 图片目录
+│   ├── install                            # 环境安装和编译指导文档
+│   │   ├── build.md
+│   │   ├── compile.md
+│   │   ├── dir_structure.md
+│   │   ├── quick_install.md
+│   │   └── ...
+│   ├── invocation                         # 算子调用指导文档（包括aclnn调用、图模式调用等）
+│   │   ├── quick_op_invocation.md
+│   │   ├── op_invocation.md
+│   │   └── ...
+│   ├── op_api_list.md                     # 全量算子接口列表（aclnn）
+│   └── op_list.md                         # 全量算子列表
 ├── CONTRIBUTING_DOCS.md                 # 文档贡献说明
 ├── QUICKSTART.md                        # 快速入门
 └── README.md

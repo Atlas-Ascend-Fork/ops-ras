@@ -236,9 +236,9 @@ aclnnStatus aclnnMatmulAbftVerify(
       <td>必选输入、输出或者必选属性是空指针。</td>
     </tr>
     <tr>
-      <td rowspan="5">ACLNN_ERR_PARAM_INVALID</td>
-      <td rowspan="5">161002</td>
-      <td>a、b、c、weight、eMax、beSplitFactor、compRow的数据类型和数据格式不在支持的范围内。</td>
+      <td rowspan="4">ACLNN_ERR_PARAM_INVALID</td>
+      <td rowspan="4">161002</td>
+      <td>a、b、c、checksumWeight、eMax、compRow的数据类型和数据格式不在支持的范围内。</td>
     </tr>
     <tr>
       <td>a和b的维度不为2。</td>
@@ -248,9 +248,6 @@ aclnnStatus aclnnMatmulAbftVerify(
     </tr>
     <tr>
       <td>eMax为负数。</td>
-    </tr>
-    <tr>
-      <td>reduceCores小于0。</td>
     </tr>
   </tbody></table>
 
@@ -343,7 +340,7 @@ AMean计算使用的常量因子`1/K`不占用workspace。tiling阶段按输入�
 
 ## 调用示例
 
-下面以FLOAT32输入为例。示例先调用`aclnnGemm`计算`C = A × B`，再将矩阵乘结果`C`传给`aclnnMatmulAbftVerify`进行校验。
+下面以FLOAT32输入为例。示例先调用`aclnnGemm`计算`C = A × B`，再将矩阵乘结果`C`传给`aclnnMatmulAbftVerify`进行校验。预期`compRow`中各bit均为1，表示逐行校验未检测到错误；示例代码未对`compRow`做回读校验。
 
 ```cpp
 #include <cstdint>

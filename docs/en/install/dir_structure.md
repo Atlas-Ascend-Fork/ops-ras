@@ -129,5 +129,5 @@ The full directory hierarchy of the project is introduced as follows:
 ├── build.sh                                            # Project engineering compilation script
 ├── install_deps.sh                                     # Project installation dependency package script
 ├── requirements.txt                                    # Project third-party dependency packages
-└── version.info                                        # Project version information
+└── version.cmake                                       # Project version information
 ```

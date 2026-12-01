@@ -23,7 +23,7 @@
 
 ## Function Description
 
-- API function: sends tensor x and configuration parameters (such as param and cmd) to the PMCC obfuscation engine. The CA module of the engine calls the TA module to perform tensor obfuscation processing, and returns the obfuscated tensor y with the same shape as x.
+- API function: sends tensor x and configuration parameters (such as param and cmd) to the model obfuscation engine. The model obfuscation engine CA calls the model obfuscation engine TA to perform tensor obfuscation processing, and returns the obfuscated tensor y with the same shape as x.
 
 - Background: The PMCC (Privacy and Model Confidential Computing) model obfuscation feature uses the TrustZone trusted execution environment in CPU cores to isolate and store obfuscation factors, derive obfuscation masks, and perform dynamic mask addition. Based on the NPU TrustZone, the PMCC builds the model obfuscation engine CA (Client Application in the general OS) and the model obfuscation engine TA (Trusted Application in the TEE OS). To enable the model to access the model obfuscation engine TA during inference execution, the AI CPU operator mechanism and the on-card localhost socket of the NPU are used for relay. This API adds the obfCoefficient parameter. In the full-specification DeepSeek version, an obfuscation coefficient is added to ensure that the model obfuscation performance meets the requirements. Input data is processed according to the obfuscation coefficient ratio.
 
@@ -249,6 +249,7 @@ aclnnStatus aclnnObfuscationCalculateV2(
 - Deterministic computation:
   - aclnnObfuscationCalculateV2 uses the deterministic implementation by default.
 
+- The dimension symbol H denotes the last dimension (hidden size) of the tensor, and its value must be within the hidden size range supported by the obfuscation engine.
 - This API is used together with aclnnObfuscationSetupV2 to implement the PMCC model obfuscation feature. The usage is as follows:
   - Call aclnnObfuscationSetupV2 for resource initialization. This API can be called multiple times, and the last initialization takes effect.
   - Call aclnnObfuscationCalculateV2 multiple times for tensor obfuscation processing.
@@ -341,7 +342,7 @@ int main() {
   int32_t threadNum = 4;
   float obfCoefficient = 0.5;
   aclTensor* fd = nullptr;
-  std::vector<float> fdHostData = {-1};
+  std::vector<int32_t> fdHostData = {-1};
 
   // Create fd aclTensor
   ret = CreateAclTensor(fdHostData, fdShape, &fdDeviceAddr, aclDataType::ACL_INT32, &fd);
@@ -386,7 +387,7 @@ int main() {
   void *yDeviceAddr = nullptr;
 
   int32_t fdInput = fdData[0];
-  int32_t param = 4;
+  int32_t param = 0;
   aclTensor *x = nullptr;
   int32_t cmd2 = 1;
   aclTensor *y = nullptr;
@@ -440,7 +441,7 @@ int main() {
   modelObfSeedId = 0;
   dataObfSeedId = 0;
   cmd = 16;
-  threadNum = 4;
+  threadNum = 0;
 
   // 11. Call the CANN operator library API. Replace with the specific API name.
   uint64_t workspaceSize3 = 0;

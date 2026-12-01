@@ -25,7 +25,7 @@
 
 - API function: provides key reading and encryption/decryption functions. The key reading function obtains the SPDM-derived encryption/decryption key and writes it to the device-side tensor. The encryption/decryption function uses the read key to encrypt or decrypt the device-side tensor.
 
-  Key reading: Before reading the key, the host and the device have already derived the encryption/decryption key through SPDM, and the caller has obtained the keyId of the key to be read. During key reading, the key is obtained from the KMS-proxy through UDS based on key_id, alg_type, and key_type, and written to the device-side aclTensor key.
+  Key reading: Before reading the key, the host and the device have already derived the encryption/decryption key through SPDM, and the caller has obtained the key_id of the key to be read. During key reading, the key is obtained from the KMS-proxy through UDS based on key_id, alg_type, and key_type, and written to the device-side aclTensor key.
 
   Encryption/decryption: During encryption/decryption, the standard AES_CTR_128 and AES_GCM_128 algorithms are used for computation. The key used is the device-side aclTensor key passed as input (already written by the key reading function). The IV and tag can be transferred from the host to the device side.
 
@@ -34,7 +34,7 @@
 Each operator uses a two-phase API. Call the "aclnnCryptoGetWorkspaceSize" API to obtain the required workspace size and the executor that contains the operator computation flow, and then call the "aclnnCrypto" API to execute the computation.
 
 ```c++
-aclnnStatus aclnnCryptoAicpuGetWorkspaceSize(
+aclnnStatus aclnnCryptoGetWorkspaceSize(
   const aclTensor      *key,
   const aclTensor      *inputText,
   aclTensor            *outputText,
@@ -48,7 +48,7 @@ aclnnStatus aclnnCryptoAicpuGetWorkspaceSize(
 ```
 
 ```c++
-aclnnStatus aclnnCryptoAicpu(
+aclnnStatus aclnnCrypto(
   void          *workspace,
   uint64_t       workspaceSize,
   aclOpExecutor *executor,
@@ -83,8 +83,8 @@ aclnnStatus aclnnCryptoAicpu(
     <tbody>
       <tr>
         <td>key (aclTensor*)</td>
-        <td>Input</td>
-        <td>Key used by the operator.</td>
+        <td>Input/Output</td>
+        <td>Key used by the operator. In key reading mode, it is an output that receives the selected key; in encryption/decryption mode, it is an input that provides the key.</td>
         <td>Empty tensors are not supported.</td>
         <td>UINT8</td>
         <td>ND</td>
@@ -269,10 +269,10 @@ aclnnStatus aclnnCryptoAicpu(
   2. key, opConfig, and out cannot be empty.
   3. When inputText and outputText are not empty, their shapes and sizes must be the same (same type, same number of dimensions, and same size for each dimension).
   4. The type of each non-empty input parameter must meet the type constraints in the table.
-  5. When opConfig.algType = 1 (AES-CTR-128 algorithm), tag can be empty (the tag is not used even if it is not empty).
-  6. When opConfig.algType = 2 (AES-GCM-128 algorithm), tag cannot be empty.
-  7. The opConfig parameters must meet the definitions: version values are 1 and 2, mode values are 0, 1, and 2, algType values are 1 and 2, keyType value is 1, keyId value range is [0, UINT32_MAX], and deviceId value range is [0, 63].
-  8. During key reading, a valid keyId must be passed (one keyId corresponds to one SPDM-derived encryption/decryption key). Otherwise, an error is reported.
+  5. When opConfig.alg_type = 1 (AES-CTR-128 algorithm), tag can be empty (the tag is not used even if it is not empty).
+  6. When opConfig.alg_type = 2 (AES-GCM-128 algorithm), tag cannot be empty.
+  7. The opConfig parameters must meet the definitions: version values are 1 and 2, mode values are 0, 1, and 2, alg_type values are 1 and 2, key_type value is 1, key_id value range is [0, UINT32_MAX], and device_id value range is [0, 63].
+  8. During key reading, a valid key_id must be passed (one key_id corresponds to one SPDM-derived encryption/decryption key). Otherwise, an error is reported.
 
 ## Invocation Sample
 
@@ -330,10 +330,10 @@ enum CryptoKeyType {
 struct OpConfig {
     uint32_t version; // A2A3 version == 1, A5 version == 2
     uint32_t mode;  // 1 enc, 2 dec
-    uint32_t alg_type; // CryptoAlgType 1 aes-128-ctr, 2 aes-128-gcm
-    uint32_t key_type; // 1
-    uint32_t key_id; // 1
-    uint32_t device_id; // 1
+    uint32_t alg_type;  // Algorithm type: 1 for AES-128-CTR, 2 for AES-128-GCM
+    uint32_t key_type;  // Key type: only 1 is supported
+    uint32_t key_id;    // Key ID
+    uint32_t device_id; // Device ID
 };
 
 int aes_128_ctr_encrypt(const unsigned char *key, const unsigned char *iv,
@@ -570,9 +570,9 @@ void HostCryptoGcm(unsigned char *key, unsigned char *iv, int text_len, unsigned
 int main(int argc, char *argv[]) {
     // ===================== 1. Initialization =====================
 
-    int msg_len = std::stoi(argv[1]);
-    int mode = std::stoi(argv[2]);
-    int alg_type = std::stoi(argv[3]);
+    int msg_len = std::stoi(argv[1]);   // Message length in bytes
+    int mode = std::stoi(argv[2]);      // Work mode: 0 reads the key, 1 encrypts, 2 decrypts
+    int alg_type = std::stoi(argv[3]);  // Algorithm type: 1 for AES-128-CTR, 2 for AES-128-GCM
     printf("----------------msg_len = %d, mode = %d, alg = %d ----------------\n", msg_len, mode, alg_type);
     int32_t deviceId = 0;
     aclrtStream stream;
@@ -584,7 +584,7 @@ int main(int argc, char *argv[]) {
     std::vector<int64_t> shape_scalar = {1};       // Use shape [1] for scalar
     std::vector<int64_t> key_shape_data = {16};        // key shape
     std::vector<int64_t> input_shape_data = {msg_len};
-    std::vector<int64_t> iv_shape_data = {32};
+    std::vector<int64_t> iv_shape_data = {16};
     std::vector<int64_t> shape_op_cfg = {6};
     std::vector<int64_t> shape_output = {msg_len};      // output shape
     std::vector<int64_t> shape_y = {1};
@@ -613,7 +613,7 @@ int main(int argc, char *argv[]) {
     std::vector<uint8_t> inputHostData(msg_len, 0x00);         // input data
 
     std::vector<uint8_t> ivHostData(16, 0x1f);            // iv
-    std::vector<uint32_t> opConfigHostData = {1, static_cast<uint32_t>(mode), static_cast<uint32_t>(alg_type), 1, 34, 0};          // Configure version, mode, alg_type, key_type, keyId, device_id
+    std::vector<uint32_t> opConfigHostData = {1, static_cast<uint32_t>(mode), static_cast<uint32_t>(alg_type), 1, 34, 0};          // Configure version, mode, alg_type, key_type, key_id, device_id
     std::vector<uint8_t> outputHostData(msg_len, 0);           // output
     std::vector<uint32_t> yHostData = {0};           // output
 
@@ -654,7 +654,7 @@ int main(int argc, char *argv[]) {
         &executor
     );
     CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnCryptoGetWorkspaceSize failed retCode: %d\n", ret); return ret);
-    printf("getworkspaceSIze %d\n", workspaceSize);
+    printf("getworkspaceSize %lu\n", workspaceSize);
     // Allocate workspace
     void* workspaceAddr = nullptr;
     if (workspaceSize > 0) {
@@ -730,6 +730,7 @@ int main(int argc, char *argv[]) {
     aclDestroyTensor(opConfig);
     aclDestroyTensor(output);
     aclDestroyTensor(tagRefOptional);
+    aclDestroyTensor(y);
 
     aclrtFree(keyDeviceAddr);
     aclrtFree(inputDeviceAddr);
@@ -737,6 +738,7 @@ int main(int argc, char *argv[]) {
     aclrtFree(opConfigDeviceAddr);
     aclrtFree(outputDeviceAddr);
     aclrtFree(tagRefOptionalDeviceAddr);
+    aclrtFree(yDeviceAddr);
 
     if (workspaceSize > 0) {
         aclrtFree(workspaceAddr);

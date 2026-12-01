@@ -122,7 +122,7 @@ After preparing the open-source third-party software, you can choose from the fo
 
     ```bash
     # Uninstallation command
-    ./${install_path}/cann/share/info/ops_ras/script/uninstall.sh
+    "${install_path}/cann/share/info/ops_ras/script/uninstall.sh"
     ```
 
 #### ops-ras Static Library
@@ -329,17 +329,17 @@ result[3] is: 0.000000
 # Install the test-related requirements.txt dependencies in the root directory
 pip3 install -r tests/requirements.txt
 # Method 1: Compile and run UT test cases for the specified operator and corresponding function (choose one)
-bash build.sh -u --[opapi|ophost|opkernel] --ops=add_example
+bash build.sh -u --ophost --ops=add_example   # replace with --opapi or --opkernel as needed
 # Method 2: Compile and run all UT test cases
 # bash build.sh -u
 # Method 3: Compile all UT test cases without running them
 # bash build.sh -u --noexec
 # Method 4: Compile and run UT test cases for the corresponding function (choose one)
-# bash build.sh -u --[opapi|ophost|opkernel]
+# bash build.sh -u --ophost   # replace with --opapi or --opkernel as needed
 # Method 5: Compile UT test cases for the corresponding function without running them (choose one)
-# bash build.sh -u --noexec --[opapi|ophost|opkernel]
+# bash build.sh -u --noexec --ophost   # replace with --opapi or --opkernel as needed
 # Method 6: Specify soc compilation when running UT test cases
-# bash build.sh -u --[opapi|ophost|opkernel] [--soc=${soc_version}]
+# bash build.sh -u --ophost --soc=ascend910b   # replace with --opapi or --opkernel as needed
 ```
 
 Assuming you want to verify whether the ophost function works properly, execute the following command:

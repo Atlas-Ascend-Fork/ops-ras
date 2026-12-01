@@ -17,7 +17,7 @@
 
     CMake文件示例如下，请根据实际情况修改：
 
-    ```cpp
+    ```cmake
     # Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
 
     # CMake lowest version requirement
@@ -38,7 +38,6 @@
     add_executable(opapi_test
                    test_aclnn_add_example.cpp)
 
-    # 设置ASCEND_PATH（CANN软件包目录，请根据实际路径修改）和INCLUDE_BASE_DIR（头文件目录）
     if(NOT "$ENV{ASCEND_CUSTOM_PATH}" STREQUAL "")
         set(ASCEND_PATH $ENV{ASCEND_CUSTOM_PATH})
     else()
@@ -53,12 +52,15 @@
     # 设置链接的库文件路径
     target_link_libraries(opapi_test PRIVATE
                           ${ASCEND_PATH}/lib64/libascendcl.so
-                          ${ASCEND_PATH}/lib64/librasopbase.so
+                          ${ASCEND_PATH}/lib64/libnnopbase.so
                           ${ASCEND_PATH}/lib64/libopapi_ras.so)
 
     # 可执行文件在CMakeLists文件所在目录的bin目录下
     install(TARGETS opapi_test DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
     ```
+
+    - `ASCEND_PATH`：CANN软件包目录，请根据实际安装路径修改；默认取环境变量`ASCEND_CUSTOM_PATH`，未设置时取`/usr/local/Ascend/cann`。
+    - `INCLUDE_BASE_DIR`：CANN头文件目录，默认取`${ASCEND_PATH}/include`。
 
 ## 编译与运行
 
@@ -98,7 +100,7 @@
 
         以AddExample算子的运行结果为例，运行后的结果示例如下：
 
-        ```text
+        ```output
         result[0] is: 1.200000
         result[1] is: 2.200000
         result[2] is: 3.200000

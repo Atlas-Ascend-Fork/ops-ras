@@ -23,7 +23,7 @@
 
 ## 功能说明
 
-- 接口功能：将张量x和配置参数（如param、cmd）发送至PMCC混淆引擎。引擎的CA模块调用TA模块，进行张量混淆处理，最终返回shape与x一致的混淆后的张量y。
+- 接口功能：将张量x和配置参数（如param、cmd）发送至模型混淆引擎。模型混淆引擎CA调用模型混淆引擎TA，进行张量混淆处理，最终返回shape与x一致的混淆后的张量y。
 
 - 背景：PMCC（Privacy&Model Confidential Computing）模型混淆特性利用CPU核中的TrustZone可信执行环境隔离存储混淆因子、派生混淆掩码、执行动态掩码添加。PMCC基于NPU TrustZone构建了模型混淆引擎CA（普通OS中的Client Application）与模型混淆引擎TA（TEE OS中的Trusted Application）。为了使模型在推理执行过程中能够访问模型混淆引擎TA，通过AI CPU算子机制及NPU卡内localhost socket进行中转。
 
@@ -320,16 +320,16 @@ int main() {
   std::vector<int64_t> fdShape = {1};
   void* fdDeviceAddr = nullptr;
 
-  int32_t fdToClose = 0;
-  int32_t dataType = 0;
-  int32_t hiddenSize = 4;
-  int32_t tpRank = 0;
-  int32_t modelObfSeedId = 123456;
-  int32_t dataObfSeedId = 654321;
-  int32_t cmd = 1;
-  int32_t threadNum = 4;
+  int32_t fdToClose = 0;            // 资源释放时传入Setup返回的fd，资源初始化时填0
+  int32_t dataType = 0;             // 数据类型编号：0=FLOAT、1=FLOAT16、2=INT8、27=BF16
+  int32_t hiddenSize = 4;           // 隐藏层维度
+  int32_t tpRank = 0;               // TP Rank
+  int32_t modelObfSeedId = 123456;  // 模型混淆因子id
+  int32_t dataObfSeedId = 654321;   // 数据混淆因子id
+  int32_t cmd = 1;                  // 1=普通模式初始化，2=高精度模式初始化，16=资源释放
+  int32_t threadNum = 4;            // CA/TA进行混淆处理的线程数，仅在cmd为1或2时有效
   aclTensor* fd = nullptr;
-  std::vector<float> fdHostData = {-1};
+  std::vector<int32_t> fdHostData = {-1};
 
   //创建fd aclTensor
   ret = CreateAclTensor(fdHostData, fdShape, &fdDeviceAddr, aclDataType::ACL_INT32, &fd);
@@ -374,7 +374,7 @@ int main() {
   void *yDeviceAddr = nullptr;
 
   int32_t fdInput = fdData[0];
-  int32_t param = 4;
+  int32_t param = 0;
   aclTensor *x = nullptr;
   int32_t cmd2 = 1;
   aclTensor *y = nullptr;
@@ -428,7 +428,7 @@ int main() {
   modelObfSeedId = 0;
   dataObfSeedId = 0;
   cmd = 16;
-  threadNum = 4;
+  threadNum = 0;
 
   // 11. 调用CANN算子库API，需要修改为具体的Api名称
   uint64_t workspaceSize3 = 0;
@@ -453,7 +453,7 @@ int main() {
   ret = aclrtSynchronizeStream(stream);
   CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtSynchronizeStream failed. ERROR: %d\n", ret); return ret);
 
-  // 13. 释放ObfuscationCalculate接口涉及的aclTensor和aclScalar，需要根据具体API的接口定义修改
+  // 13. 释放ObfuscationCalculate接口涉及的aclTensor，需要根据具体API的接口定义修改
   aclDestroyTensor(x);
   aclDestroyTensor(y);
   aclDestroyTensor(fd);

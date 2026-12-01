@@ -151,7 +151,7 @@ usage() {
         echo "    --soc=soc_version      Compile for specified Ascend SoC (comma-separated for multiple)"
         echo "    --vendor_name=name     Specify custom operator pkg vendor name"
         echo "    --ops=op1,op2,...      Compile specified operators (comma-separated for multiple)"
-        echo "    -j[n]                  Compile thread nums, default is 8"
+        echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32)"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3]"
         echo "    --asan                 Enable ASAN (Address Sanitizer) on the host side"
         echo "    --build-type=<TYPE>    Specify build type (TYPE options: Release/Debug), Default: Release"
@@ -231,7 +231,7 @@ usage() {
         echo "Ophost Build Options:"
         echo $dotted_line
         echo "    --ophost               Build ophost library"
-        echo "    -j[n]                  Compile thread nums, default is 8"
+        echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32)"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3]"
         echo "    --build-type=<TYPE>    Specify build type (TYPE options: Release/Debug), Default: Release"
         echo $dotted_line
@@ -244,7 +244,7 @@ usage() {
         echo "ONNXPlugin Build Options:"
         echo $dotted_line
         echo "    --onnxplugin           Build onnxplugin library"
-        echo "    -j[n]                  Compile thread nums, default is 8, eg: -j8"
+        echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32), eg: -j8"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3], eg:-O3"
         echo "    --debug                Build with debug mode"
         echo $dotted_line
@@ -257,7 +257,7 @@ usage() {
         echo "TensorFlow Plugin Build Options:"
         echo $dotted_line
         echo "    --tfplugin             Build TensorFlow plugin library"
-        echo "    -j[n]                  Compile thread nums, default is 8, eg: -j8"
+        echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32), eg: -j8"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3], eg:-O3"
         echo "    --debug                Build with debug mode"
         echo $dotted_line
@@ -270,7 +270,7 @@ usage() {
         echo "Opgraph Build Options:"
         echo $dotted_line
         echo "    --opgraph              Build opgraph library"
-        echo "    -j[n]                  Compile thread nums, default is 8"
+        echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32)"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3]"
         echo "    --debug                Build with debug mode"
         echo $dotted_line
@@ -283,7 +283,7 @@ usage() {
         echo "Opapi Build Options:"
         echo $dotted_line
         echo "    --opapi                Build opapi library"
-        echo "    -j[n]                  Compile thread nums, default is 8"
+        echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32)"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3]"
         echo "    --build-type=<TYPE>    Specify build type (TYPE options: Release/Debug), Default: Release"
         echo $dotted_line
@@ -336,7 +336,7 @@ usage() {
   echo "    Build parameters "
   echo $dotted_line
   echo "    --help, -h Print usage"
-  echo "    -j[n] Compile thread nums, default is 8"
+  echo "    -j[n] Compile thread nums, default is min(logical CPU count, 32)"
   echo "    -v Cmake compile verbose"
   echo "    -O[n] Compile optimization options, support [O0 O1 O2 O3]"
   echo "    -u Compile all ut, default run ophost opgraph opapi test"

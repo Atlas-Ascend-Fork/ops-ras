@@ -23,9 +23,9 @@
 
 ## 功能说明
 
-- 接口功能：将张量x和配置参数（如param、cmd）发送至PMCC混淆引擎。引擎的CA模块调用TA模块，进行张量混淆处理，最终返回shape与x一致的混淆后的张量y。
+- 接口功能：将张量x和配置参数（如param、cmd）发送至模型混淆引擎。模型混淆引擎CA调用模型混淆引擎TA，进行张量混淆处理，最终返回shape与x一致的混淆后的张量y。
 
-- 背景：PMCC（Privacy&Model Confidential Computing）模型混淆特性利用CPU核中的TrustZone可信执行环境隔离存储混淆因子、派生混淆掩码、执行动态掩码添加。PMCC基于NPU TrustZone构建了模型混淆引擎CA（普通OS中的Client Application）与模型混淆引擎TA（TEE OS中的Trusted Application）。为了使模型在推理执行过程中能够访问模型混淆引擎TA，通过AI CPU算子机制及NPU卡内localhost socket进行中转。本次接口新增obfCoefficient，本参数为DeepSeek满血版本中，为了保证模型混淆性能满足要求，增加混淆系数，对输入数据按照混淆系数比例进行处理。
+- 背景：PMCC（Privacy&Model Confidential Computing）模型混淆特性利用CPU核中的TrustZone可信执行环境隔离存储混淆因子、派生混淆掩码、执行动态掩码添加。PMCC基于NPU TrustZone构建了模型混淆引擎CA（普通OS中的Client Application）与模型混淆引擎TA（TEE OS中的Trusted Application）。为了使模型在推理执行过程中能够访问模型混淆引擎TA，通过AI CPU算子机制及NPU卡内localhost socket进行中转。本次接口新增obfCoefficient参数：该参数用于DeepSeek满血版本，为了保证模型混淆性能满足要求，按混淆系数比例对输入数据进行处理。
 
 ## 函数原型
 
@@ -249,6 +249,7 @@ aclnnStatus aclnnObfuscationCalculateV2(
 - 确定性计算：
   - aclnnObfuscationCalculateV2默认确定性实现。
 
+- 维度符号H表示张量最后一维（hidden size），取值需与混淆引擎支持的hidden size范围一致。
 - 该接口与aclnnObfuscationSetupV2配套使用，完成PMCC模型混淆功能，使用方式如下：
   - 首先调用aclnnObfuscationSetupV2进行资源初始化，可重复调用，以最后一次初始化为准
   - 再多次调用aclnnObfuscationCalculateV2进行张量混淆处理
@@ -341,7 +342,7 @@ int main() {
   int32_t threadNum = 4;
   float obfCoefficient = 0.5;
   aclTensor* fd = nullptr;
-  std::vector<float> fdHostData = {-1};
+  std::vector<int32_t> fdHostData = {-1};
 
   //创建fd aclTensor
   ret = CreateAclTensor(fdHostData, fdShape, &fdDeviceAddr, aclDataType::ACL_INT32, &fd);
@@ -386,7 +387,7 @@ int main() {
   void *yDeviceAddr = nullptr;
 
   int32_t fdInput = fdData[0];
-  int32_t param = 4;
+  int32_t param = 0;
   aclTensor *x = nullptr;
   int32_t cmd2 = 1;
   aclTensor *y = nullptr;
@@ -440,7 +441,7 @@ int main() {
   modelObfSeedId = 0;
   dataObfSeedId = 0;
   cmd = 16;
-  threadNum = 4;
+  threadNum = 0;
 
   // 11. 调用CANN算子库API，需要修改为具体的Api名称
   uint64_t workspaceSize3 = 0;

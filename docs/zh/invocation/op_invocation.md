@@ -175,7 +175,7 @@ int main()
    # 链接所需的动态库
    target_link_libraries(test_aclnn_add_example PRIVATE             # 替换实际算子可执行文件
        ${ASCEND_PATH}/lib64/libascendcl.so
-       ${ASCEND_PATH}/lib64/librasopbase.so
+       ${ASCEND_PATH}/lib64/libnnopbase.so
        ${ASCEND_PATH}/opp/vendors/${TARGET_SUBDIR}/op_api/lib/libcust_opapi.so   # 仅自定义算子需要
        # ${ASCEND_PATH}/lib64/libopapi_ras.so    # 仅内置算子需要
    )
@@ -313,10 +313,10 @@ int main() {
    # 添加可执行文件（请替换为实际算子可执行文件）
    add_executable(test_geir_add_example ${files})
 
-   find_library(GRAPH_LIBRARY_DIR libgraph.so "${ASCEND_PATH}/x86_64-linux/lib64")
-   find_library(GE_RUNNER_LIBRARY_DIR libge_runner.so "${ASCEND_PATH}/x86_64-linux/lib64")
-   find_library(GRAPH_BASE_LIBRARY_DIR libgraph_base.so "${ASCEND_PATH}/x86_64-linux/lib64")
-   find_library(GRAPH_BASE_LIBRARY_DIR libge_compiler.so "${ASCEND_PATH}/x86_64-linux/lib64")
+   find_library(GRAPH_LIBRARY_DIR libgraph.so "${ASCEND_PATH}/lib64")
+   find_library(GE_RUNNER_LIBRARY_DIR libge_runner.so "${ASCEND_PATH}/lib64")
+   find_library(GRAPH_BASE_LIBRARY_DIR libgraph_base.so "${ASCEND_PATH}/lib64")
+   find_library(GE_COMPILER_DIR libge_compiler.so "${ASCEND_PATH}/lib64")
 
    # 链接所需的动态库
    target_link_libraries(test_geir_add_example PRIVATE
@@ -333,9 +333,9 @@ int main() {
         ${ASCEND_PATH}/opp/built-in/op_proto/inc/
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${ASCEND_PATH}/compiler/include
-        ${ASCEND_PATH}/x86_64-linux/include/graph/
-        ${ASCEND_PATH}/x86_64-linux/include/ge/
-        ${ASCEND_PATH}/x86_64-linux/include/
+        ${ASCEND_PATH}/include/graph/
+        ${ASCEND_PATH}/include/ge/
+        ${ASCEND_PATH}/include/
    )
     ```
 

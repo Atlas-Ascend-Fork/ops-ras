@@ -6,10 +6,10 @@
 
 调用算子API时，需引用依赖的头文件和库文件，一般头文件默认在`${INSTALL_DIR}/include/aclnnop`，库文件默认在`${INSTALL_DIR}/lib64`，具体文件如下：
 
-- 依赖的头文件：①方式1（推荐）：引用算子总头文件aclnn\_ops\_\$\{ops\_project\}.h。②方式2：按需引用单算子API头文件aclnn\_\*.h。
-- 依赖的库文件：按需引用算子总库文件libopapi\_\$\{ops\_project\}.so。注意，原所有算子仓总库文件libopapi.so后续会废弃，不推荐使用，也不支持与单个算子仓库文件同时使用。
+- 依赖的头文件：①方式1（推荐）：引用算子总头文件`aclnn_ops_${ops_project}.h`。②方式2：按需引用单算子API头文件`aclnn_*.h`。
+- 依赖的库文件：按需引用算子总库文件`libopapi_${ops_project}.so`。注意，原所有算子仓总库文件libopapi.so后续会废弃，不推荐使用，也不支持与单个算子仓库文件同时使用。
 
-其中${INSTALL_DIR}表示CANN安装后的文件路径；\$\{ops\_project\}表示算子仓名（如ras、nn、math等），请配置为实际算子仓名。
+其中`${INSTALL_DIR}`表示CANN安装后的文件路径；`${ops_project}`表示算子仓名（如ras、nn、math等），请配置为实际算子仓名。
 
 - **V版本演进说明**
 

@@ -22,7 +22,7 @@ The purpose of this stage is to **quickly experience the project standard proces
 
 > This guide uses single operator compilation as an example. Compiling the entire operator library, offline compilation, and other scenarios are also supported. For more build parameter descriptions, see [build Parameter Description](en/install/build.md). For common issues during compilation, see [Source Code Build](en/install/compile.md).
 
-### 1. Enter the Project Source Code
+### Enter the Project Source Code
 
 - CANNLab Cloud Development Environment:
 
@@ -34,7 +34,7 @@ The purpose of this stage is to **quickly experience the project standard proces
 
 - Non-CANNLab Cloud Development Environment:
 
-  According to the correspondence between source code and CANN versions in the [release repository](https://gitcode.com/cann/release-management), execute the following command to download the source code. Replace `${tag_version}` with the target branch tag, for example, 9.0.0.
+  According to the correspondence between source code and CANN versions in the [release repository](https://gitcode.com/cann/release-management), execute the following command to download the source code. Replace `${tag_version}` with the target branch tag, for example, v9.0.0.
 
   ```bash
   git clone -b ${tag_version} https://gitcode.com/cann/ops-ras.git && cd ops-ras
@@ -45,7 +45,7 @@ The purpose of this stage is to **quickly experience the project standard proces
 > 1. Execute `git describe --tags --always` (or `git log -1 --oneline`) in the source code directory to query the current source code version.
 > 2. Execute `git checkout ${tag_version}` in the source code directory to switch to the target branch source code. Ensure that the source code matches the CANN version. Checking out a tag leaves the repository in detached HEAD state, so `git pull` reports `You are not currently on a branch.` To pull the latest source code, first switch to the corresponding branch with `git checkout <branch_name>`, or run `git fetch` and check out the target tag again.
 
-### 2. Compile the AddExample Operator
+### Compile the AddExample Operator
 
 The general command format: `bash build.sh --pkg --soc=<chip version> --ops=<operator name>`.
 
@@ -69,7 +69,7 @@ Self-extractable archive "cann-ops-ras-custom_linux-${arch}.run" successfully cr
 
 After successful compilation, the run package is stored in the build_out directory under the project root directory.
 
-### 3. Install the AddExample Operator Package
+### Install the AddExample Operator Package
 
 ```bash
 ./build_out/cann-ops-ras-*linux*.run
@@ -77,7 +77,7 @@ After successful compilation, the run package is stored in the build_out directo
 
 `AddExample` is installed in the ```${ASCEND_HOME_PATH}/opp/vendors``` path. ```${ASCEND_HOME_PATH}``` indicates the CANN software installation directory.
 
-### 4. Configure Environment Variables
+### Configure Environment Variables
 
 Add the path of the custom operator package to the environment variables to ensure that it can be found at runtime.
 
@@ -85,7 +85,7 @@ Add the path of the custom operator package to the environment variables to ensu
 export LD_LIBRARY_PATH=${ASCEND_HOME_PATH}/opp/vendors/custom_ras/op_api/lib:${LD_LIBRARY_PATH}
 ```
 
-### 5. Quick Verification: Run Operator Sample
+### Quick Verification: Run Operator Sample
 
 The general running command format: `bash build.sh --run_example <operator name> <running mode> <package mode> --vendor_name=<custom operator package name>`.
 
@@ -100,7 +100,7 @@ bash build.sh --run_example add_example eager cust --vendor_name=custom --soc=${
 - < package mode >: cust
 - --vendor_name (optional): The vendor name indicates the custom operator package name to build, and the default name is custom.
 
-> **Note**: When running the sample, ensure that the `--soc` parameter is consistent with the `--soc` value used when compiling the operator package. Otherwise, `error 161001` may be reported (for example, `aclnnXxxGetWorkspaceSize failed`). If this error occurs, go back to [Section 2](#2-compile-the-addexample-operator) to check the `--soc` value, and then recompile and reinstall.
+> **Note**: When running the sample, ensure that the `--soc` parameter is consistent with the `--soc` value used when compiling the operator package. Otherwise, `error 161001` may be reported (for example, `aclnnXxxGetWorkspaceSize failed`). If this error occurs, go back to [Section 2](#compile-the-addexample-operator) to check the `--soc` value, and then recompile and reinstall.
 
 Expected output: Print the addition calculation result of the operator `AddExample`, indicating that the operator has been successfully deployed and executed correctly.
 
@@ -120,7 +120,7 @@ mean result[7] is: 2.000000
 
 The purpose of this stage is to try **modifying the kernel function code** for the successfully running AddExample operator.
 
-### 1. Modify Kernel Implementation
+### Modify Kernel Implementation
 
 Find the core kernel implementation file of the AddExample operator `ops-ras/examples/add_example/op_kernel/add_example.h`, and try to change the Add operation in the operator to a Mul operation:
 
@@ -139,7 +139,7 @@ __aicore__ inline void AddExample<T>::Compute(int32_t progress)
 }
 ```
 
-### 2. Compile and Verify
+### Compile and Verify
 
 Repeat the steps in the [Compilation and Running](#i-compilation-and-running) section:
 
@@ -151,7 +151,7 @@ Repeat the steps in the [Compilation and Running](#i-compilation-and-running) se
     bash build.sh --pkg --soc=${soc_version} --ops=add_example -j16
     ```
 
-    > **Note**: Please fill in `${soc_version}` according to the actual chip model. The value method is the same as described in [Compile the AddExample Operator](#2-compile-the-addexample-operator).
+    > **Note**: Please fill in `${soc_version}` according to the actual chip model. The value method is the same as described in [Compile the AddExample Operator](#compile-the-addexample-operator).
 
 2. **Reinstall**:
 
@@ -183,7 +183,7 @@ Repeat the steps in the [Compilation and Running](#i-compilation-and-running) se
 
 This stage takes AddExample as an example to add printing in the operator and collect operator performance data for subsequent problem analysis and positioning.
 
-### 1. Printing
+### Printing
 
 If the operator has execution failure, precision abnormality, or other problems, add printing for problem analysis and positioning.
 
@@ -215,7 +215,7 @@ Please modify the code in `examples/add_example/op_kernel/add_example.h`.
   DumpTensor(zLocal, 0, 128);
   ```
 
-### 2. Performance Collection
+### Performance Collection
 
 When the operator function verification is correct, you can collect operator performance data through the `msprof` tool.
 
@@ -241,7 +241,7 @@ The collection result is in the project `ops-ras/build/` directory. After the ms
 
 This stage verifies the functional correctness of the operator in multiple scenarios by modifying the input data of the AddExample operator example sample.
 
-### 1. Modify Test Input
+### Modify Test Input
 
 Find and edit the `ops-ras/examples/add_example/examples/test_aclnn_add_example.cpp` of `AddExample`, and modify the shape and numerical values of the input tensor.
 
@@ -266,7 +266,7 @@ int main() {
 }
 ```
 
-### 2. Recompile and Verify
+### Recompile and Verify
 
 1. Since only the example test code is modified, there is no need to recompile the operator package.
 

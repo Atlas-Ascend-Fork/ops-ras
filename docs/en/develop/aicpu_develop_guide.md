@@ -224,10 +224,10 @@ After operator development is completed, compile the operator project to generat
 
 4. **(Optional) Uninstall the custom operator package.**
 
-    After the custom operator package is installed, an `uninstall.sh` script is generated in the `${ASCEND_HOME_PATH}/opp/vendors/${vendor_name}_nn/scripts` directory. You can uninstall the custom operator package through this script. The command is as follows:
+    After the custom operator package is installed, an `uninstall.sh` script is generated in the `${ASCEND_HOME_PATH}/opp/vendors/${vendor_name}_ras/scripts` directory. You can uninstall the custom operator package through this script. The command is as follows:
 
     ```bash
-    bash ${ASCEND_HOME_PATH}/opp/vendors/${vendor_name}_nn/scripts/uninstall.sh
+    bash ${ASCEND_HOME_PATH}/opp/vendors/${vendor_name}_ras/scripts/uninstall.sh
     ```
 
 ## Operator Verification
@@ -235,7 +235,7 @@ After operator development is completed, compile the operator project to generat
 Before verifying the operator, ensure that the environment variables are configured. The command is as follows:
 
 ```bash
-export LD_LIBRARY_PATH=${ASCEND_HOME_PATH}/opp/vendors/${vendor_name}_nn/op_api/lib:${LD_LIBRARY_PATH}
+export LD_LIBRARY_PATH=${ASCEND_HOME_PATH}/opp/vendors/${vendor_name}_ras/op_api/lib:${LD_LIBRARY_PATH}
 ```
 
 - **UT Verification**

@@ -21,14 +21,9 @@
 │   │   ├── Findsecurec.cmake                           # securec依赖查找
 │   │   └── Findtilingapi.cmake                         # tilingapi依赖查找
 │   ├── third_party                                     # 第三方依赖CMake配置目录
-│   │   ├── build                                       # 第三方依赖构建目录（含patch等）
-│   │   ├── abseil-cpp.cmake                            # abseil-cpp依赖配置
-│   │   ├── ascend_protobuf.cmake                       # protobuf依赖配置
-│   │   ├── eigen.cmake                                 # eigen依赖配置
-│   │   ├── gtest.cmake                                 # gtest依赖配置
-│   │   ├── makeself-fetch.cmake                        # makeself获取配置
-│   │   └── nlohmann_json.cmake                         # nlohmann_json依赖配置
-│   ├── Third_Party_Open_Source_Software_List.yaml      # 第三方开源软件清单
+│   │   ├── fetch_cann_cmake.cmake                      # 从CANN cmake仓获取依赖配置
+│   │   ├── opbase.cmake                                # opbase依赖配置
+│   │   └── ops_test_kit.cmake                          # ops-test-kit依赖配置
 │   ├── aclnn_ops_ras.h.in                              # aclnn汇总头文件模板
 │   ├── custom_kernel.cmake                             # 自定义Kernel编译配置
 │   ├── dependencies.cmake                              # 项目依赖管理
@@ -36,8 +31,6 @@
 │   ├── gen_ops_info.cmake                              # 算子信息生成脚本
 │   ├── intf_pub_linux.cmake                            # Linux接口发布配置
 │   ├── intf_pub_llt_gccnative.cmake                    # LLT GCC Native接口发布配置
-│   ├── makeself_built_in.cmake                         # makeself内置配置
-│   ├── makeself_custom.cmake                           # makeself自定义配置
 │   ├── opbuild.cmake                                   # 算子构建配置
 │   ├── package.cmake                                   # 打包配置
 │   ├── runtimeKB.cmake                                 # 运行时知识库配置
@@ -47,19 +40,13 @@
 │   └── variables.cmake                                 # 全局变量定义
 ├── common                                              # 项目公共头文件和公共代码
 │   ├── CMakeLists.txt
-│   ├── act                                             # Activation相关公共实现
-│   │   ├── epilogue                                    # Epilogue处理（如反量化、SwishGLU量化等）
-│   │   ├── matmul                                      # 矩阵乘相关实现（block、kernel、policy、tile）
-│   │   ├── prologue                                    # Prologue处理（如Cast、广播等）
-│   │   └── utils                                       # 公共工具（架构检测、坐标工具等）
 │   ├── inc                                             # 公共头文件目录
 │   │   ├── common                                      # 公共定义
-│   │   ├── framework                                   # 框架适配头文件
 │   │   ├── op_api                                      # op_api相关头文件
-│   │   ├── op_graph                                    # op_graph相关头文件
 │   │   ├── op_host                                     # op_host及Tiling公共头文件
-│   │   ├── op_kernel                                   # op_kernel相关头文件
 │   │   └── op_util.h                                   # 算子工具头文件
+│   ├── include                                         # 外部依赖头文件目录
+│   │   └── external/ras                                # RAS对外依赖头文件
 │   ├── src                                             # 公共代码目录
 │   │   ├── framework                                   # 框架适配实现
 │   │   └── op_host                                     # op_host公共实现
@@ -217,10 +204,6 @@
 │           ├── stub                                    # AI CPU测试Stub实现
 │           ├── utils                                   # AI CPU测试工具（文件读取、测试辅助等）
 │           └── test_op_kernel_aicpu_main.cpp           # op_kernel_aicpu测试入口
-├── third_party                                         # 第三方依赖源码目录
-│   ├── abseil-cpp                                      # abseil-cpp库源码
-│   ├── ascend_protobuf                                 # protobuf库源码
-│   └── pkg                                             # 其他第三方依赖包
 ├── .clang-format                                       # 代码格式化配置文件
 ├── CMakeLists.txt                                      # 项目工程CMakeList入口
 ├── CONTRIBUTING.md                                     # 项目贡献指南文件
@@ -228,10 +211,11 @@
 ├── OAT.xml                                             # 配置脚本，代码仓工具使用，用于检查License是否规范
 ├── README.md                                           # 项目工程总介绍文档
 ├── SECURITY.md                                         # 项目安全声明文件
+├── Third_Party_Open_Source_Software_List.yaml          # 第三方开源软件清单
 ├── Third_Party_Open_Source_Software_Notice             # 第三方开源软件声明
 ├── build.sh                                            # 项目工程编译脚本
 ├── classify_rule.yaml                                  # 组件划分信息
 ├── install_deps.sh                                     # 项目安装依赖包脚本
 ├── requirements.txt                                    # 项目的第三方依赖包
-└── version.info                                        # 项目版本信息
+└── version.cmake                                       # 项目版本信息
 ```

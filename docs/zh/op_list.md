@@ -37,5 +37,35 @@
     <td>AI Core</td>
     <td>基于V-ABFT对预先计算的矩阵乘结果进行容错检测。</td>
   </tr>
+  <tr>
+    <td>可靠性</td>
+    <td><a href="../../reliability/crypto">crypto</a></td>
+    <td>-</td>
+    <td>√</td>
+    <td>√</td>
+    <td>-</td>
+    <td>AI CPU</td>
+    <td>调用AI CPU加解密算子，按输入参数执行。</td>
+  </tr>
+  <tr>
+    <td>可靠性</td>
+    <td><a href="../../reliability/obfuscation_setup">obfuscation_setup</a></td>
+    <td>-</td>
+    <td>√</td>
+    <td>√</td>
+    <td>-</td>
+    <td>AI CPU</td>
+    <td>完成模型混淆引擎的资源初始化和释放。</td>
+  </tr>
+  <tr>
+    <td>可靠性</td>
+    <td><a href="../../reliability/obfuscation_calculate">obfuscation_calculate</a></td>
+    <td>-</td>
+    <td>√</td>
+    <td>√</td>
+    <td>-</td>
+    <td>AI CPU</td>
+    <td>将张量发送至模型混淆引擎进行混淆处理。</td>
+  </tr>
 </tbody>
 </table>

@@ -94,11 +94,10 @@ aclnnStatus aclnnMatmulAbftVerify(
   | Return Value | Error Code | Description |
   |:--|:--:|:--|
   | ACLNN_ERR_PARAM_NULLPTR | 161001 | A required input, output, or attribute is a null pointer. |
-  | ACLNN_ERR_PARAM_INVALID | 161002 | The data type or format of `a`, `b`, `c`, `weight`, `eMax`, `beSplitFactor`, or `compRow` is unsupported. |
+  | ACLNN_ERR_PARAM_INVALID | 161002 | The data type or format of `a`, `b`, `c`, `checksumWeight`, `eMax`, or `compRow` is unsupported. |
   | ACLNN_ERR_PARAM_INVALID | 161002 | `a` or `b` is not a 2D tensor. |
   | ACLNN_ERR_PARAM_INVALID | 161002 | Dimension 1 (K) of `a` differs from dimension 0 (K) of `b`. |
   | ACLNN_ERR_PARAM_INVALID | 161002 | `eMax` is negative. |
-  | ACLNN_ERR_PARAM_INVALID | 161002 | `reduceCores` is less than 0. |
 
 ## aclnnMatmulAbftVerify
 
@@ -185,4 +184,4 @@ To debug and copy an intermediate result, perform a Device-to-Host copy starting
 
 ## Example
 
-The following example uses FLOAT32 inputs. It first calls `aclnnGemm` to calculate `C = A × B`, and then passes C to `aclnnMatmulAbftVerify` for verification. A complete runnable example is provided in [test_aclnn_matmul_abft_verify_bf16.cpp](../examples/test_aclnn_matmul_abft_verify_bf16.cpp).
+The following example uses FLOAT32 inputs. It first calls `aclnnGemm` to calculate `C = A × B`, and then passes C to `aclnnMatmulAbftVerify` for verification. The expected result is that all bits in `compRow` are 1, indicating that no error is detected in any row; the sample does not read `compRow` back for verification. A complete runnable example is provided in [test_aclnn_matmul_abft_verify_bf16.cpp](../examples/test_aclnn_matmul_abft_verify_bf16.cpp).

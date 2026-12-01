@@ -76,7 +76,7 @@ If compiling in an environment with internet access, third-party dependencies ar
 
     The default installation path for the custom operator package is `${ASCEND_HOME_PATH}/opp/vendors`. ${ASCEND_HOME_PATH} is configured through environment variables and indicates the installation path of the CANN toolkit package, generally ${install_path}/cann.
 
-    > Description: You can configure the --install-path=${install_path} parameter to define the operator package installation directory. Before using the custom operator package, execute the source ${install_path}/vendors/${vendor_name}/bin/set_env.bash command. The set_env.bash script appends the custom operator package installation path to the environment variable ASCEND_CUSTOM_OPP_PATH, making the custom operator package effective in the current environment.
+    > Description: You can configure the --install-path=${install_path} parameter to define the operator package installation directory. Before using the custom operator package, execute the source ${install_path}/vendors/${vendor_name}_ras/bin/set_env.bash command. The set_env.bash script appends the custom operator package installation path to the environment variable ASCEND_CUSTOM_OPP_PATH, making the custom operator package effective in the current environment.
 
 3. **(Optional) Uninstall the custom operator package.**
 
@@ -127,7 +127,7 @@ If compiling in an environment with internet access, third-party dependencies ar
 
     ```bash
     # Uninstall command
-    ./${install_path}/cann/share/info/ops_ras/script/uninstall.sh
+    "${install_path}/cann/share/info/ops_ras/script/uninstall.sh"
     ```
 
 ### ops-ras Static Library
@@ -235,17 +235,17 @@ After the source code package is deployed, you can execute UT cases through buil
 # Install the test-related requirements.txt dependencies in the root directory
 pip3 install -r tests/requirements.txt
 # Method 1: Compile and execute UT test cases for specified operators and corresponding functions (choose one)
-bash build.sh -u --[opapi|ophost|opkernel] --ops=add_example
+bash build.sh -u --ophost --ops=add_example   # replace with --opapi or --opkernel as needed
 # Method 2: Compile and execute all UT test cases
 # bash build.sh -u
 # Method 3: Compile all UT test cases without executing them
 # bash build.sh -u --noexec
 # Method 4: Compile and execute UT test cases for corresponding functions (choose one)
-# bash build.sh -u --[opapi|ophost|opkernel]
+# bash build.sh -u --ophost   # replace with --opapi or --opkernel as needed
 # Method 5: Compile UT test cases for corresponding functions without executing them (choose one)
-# bash build.sh -u --noexec --[opapi|ophost|opkernel]
+# bash build.sh -u --noexec --ophost   # replace with --opapi or --opkernel as needed
 # Method 6: Specify the soc when executing UT test cases
-# bash build.sh -u --[opapi|ophost|opkernel] [--soc=${soc_version}]
+# bash build.sh -u --ophost --soc=ascend910b   # replace with --opapi or --opkernel as needed
 ```
 
 Take verifying whether the ophost function is normal as an example. Execute the following command:

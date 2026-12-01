@@ -25,8 +25,8 @@
 
 - 接口功能：完成PMCC模型混淆引擎的资源初始化和释放。
 
-   - 资源初始化：与PMCC混淆引擎CA建立socket连接、对CA、TA进行初始化，并返回socket连接符。
-   - 资源释放：与PMCC混淆引擎CA断开socket连接。
+   - 资源初始化：与模型混淆引擎CA建立socket连接、对模型混淆引擎CA与模型混淆引擎TA进行初始化，并返回socket连接符。
+   - 资源释放：与模型混淆引擎CA断开socket连接。
 
 - 背景：PMCC（Privacy&Model Confidential Computing）模型混淆特性利用CPU核中的TrustZone可信执行环境隔离存储混淆因子、派生混淆掩码、执行动态掩码添加。PMCC基于NPU TrustZone构建了模型混淆引擎CA（普通OS中的Client Application）与模型混淆引擎TA（TEE OS中的Trusted Application）。为了使模型在推理执行过程中能够访问模型混淆引擎TA，通过AI CPU算子机制及NPU卡内localhost socket进行中转。
 
@@ -87,7 +87,7 @@ aclnnStatus aclnnObfuscationSetup(
         <td>fdToClose(int32_t)</td>
         <td>输入</td>
         <td>待关闭的socket连接符。</td>
-        <td>cmd为3时填写本算子在cmd为1时返回的fd，否则填0。</td>
+        <td>cmd为16时填写本算子在cmd为1或2时返回的fd，否则填0。</td>
         <td>INT32</td>
         <td>-</td>
         <td>-</td>
@@ -162,7 +162,7 @@ aclnnStatus aclnnObfuscationSetup(
       <tr>
         <td>threadNum(int32_t)</td>
         <td>输入</td>
-        <td>CA/TA进行混淆处理使用的线程数</td>
+        <td>CA/TA进行混淆处理使用的线程数。</td>
         <td>在{1, 2, 3, 4, 5, 6}中选择，仅在cmd设置为1或2时需要填写有效值，否则填0。</td>
         <td>INT32</td>
         <td>-</td>
@@ -372,7 +372,7 @@ int main() {
   int32_t cmd = 1;
   int32_t threadNum = 4;
   aclTensor* fd = nullptr;
-  std::vector<float> fdHostData = {-1};
+  std::vector<int32_t> fdHostData = {-1};
 
   //创建fd aclTensor
   ret = CreateAclTensor(fdHostData, fdShape, &fdDeviceAddr, aclDataType::ACL_INT32, &fd);
@@ -417,7 +417,7 @@ int main() {
   void *yDeviceAddr = nullptr;
 
   int32_t fdInput = fdData[0];
-  int32_t param = 4;
+  int32_t param = 0;
   aclTensor *x = nullptr;
   int32_t cmd2 = 1;
   aclTensor *y = nullptr;
@@ -471,7 +471,7 @@ int main() {
   modelObfSeedId = 0;
   dataObfSeedId = 0;
   cmd = 16;
-  threadNum = 4;
+  threadNum = 0;
 
   // 11. 调用CANN算子库API，需要修改为具体的Api名称
   uint64_t workspaceSize3 = 0;

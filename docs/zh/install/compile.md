@@ -76,7 +76,7 @@
 
     自定义算子包默认安装路径为```${ASCEND_HOME_PATH}/opp/vendors```，\$\{ASCEND\_HOME\_PATH\}已通过环境变量配置，表示CANN toolkit包安装路径，一般为\$\{install\_path\}/cann。
 
-    > 说明：可通过配置--install-path=\$\{install\_path\}参数定义算子包安装目录，在使用自定义算子包前，需执行source \$\{install_path\}/vendors/${vendor_name}/bin/set_env.bash命令，set\_env.bash脚本将自定义算子包安装路径追加到环境变量ASCEND\_CUSTOM\_OPP\_PATH中，使自定义算子包在当前环境中生效。
+    > 说明：可通过配置--install-path=\$\{install\_path\}参数定义算子包安装目录，在使用自定义算子包前，需执行source \$\{install_path\}/vendors/${vendor_name}_ras/bin/set_env.bash命令，set\_env.bash脚本将自定义算子包安装路径追加到环境变量ASCEND\_CUSTOM\_OPP\_PATH中，使自定义算子包在当前环境中生效。
 
 3. **（可选）卸载自定义算子包。**
 
@@ -127,7 +127,7 @@
 
     ```bash
     # 卸载命令
-    ./${install_path}/cann/share/info/ops_ras/script/uninstall.sh
+    "${install_path}/cann/share/info/ops_ras/script/uninstall.sh"
     ```
 
 ### ops-ras静态库
@@ -235,17 +235,17 @@
 # 安装根目录下test相关requirements.txt依赖
 pip3 install -r tests/requirements.txt
 # 方式1: 编译并执行指定算子和对应功能的UT测试用例（选其一）
-bash build.sh -u --[opapi|ophost|opkernel] --ops=add_example
+bash build.sh -u --ophost --ops=add_example   # 可按需替换为 --opapi 或 --opkernel
 # 方式2: 编译并执行所有的UT测试用例
 # bash build.sh -u
 # 方式3: 编译所有的UT测试用例但不执行
 # bash build.sh -u --noexec
 # 方式4: 编译并执行对应功能的UT测试用例（选其一）
-# bash build.sh -u --[opapi|ophost|opkernel]
+# bash build.sh -u --ophost   # 可按需替换为 --opapi 或 --opkernel
 # 方式5: 编译对应功能的UT测试用例但不执行（选其一）
-# bash build.sh -u --noexec --[opapi|ophost|opkernel]
+# bash build.sh -u --noexec --ophost   # 可按需替换为 --opapi 或 --opkernel
 # 方式6: 执行UT测试用例时可指定soc编译
-# bash build.sh -u --[opapi|ophost|opkernel] [--soc=${soc_version}]
+# bash build.sh -u --ophost --soc=ascend910b   # 可按需替换为 --opapi 或 --opkernel
 ```
 
 以验证ophost功能是否正常为例，执行如下命令：

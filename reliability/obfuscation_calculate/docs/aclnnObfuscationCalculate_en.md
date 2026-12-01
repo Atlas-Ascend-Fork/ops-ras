@@ -23,7 +23,7 @@
 
 ## Function Description
 
-- API function: sends tensor x and configuration parameters (such as param and cmd) to the PMCC obfuscation engine. The CA module of the engine calls the TA module to perform tensor obfuscation processing, and returns the obfuscated tensor y with the same shape as x.
+- API function: sends tensor x and configuration parameters (such as param and cmd) to the model obfuscation engine. The model obfuscation engine CA calls the model obfuscation engine TA to perform tensor obfuscation processing, and returns the obfuscated tensor y with the same shape as x.
 
 - Background: The PMCC (Privacy and Model Confidential Computing) model obfuscation feature uses the TrustZone trusted execution environment in CPU cores to isolate and store obfuscation factors, derive obfuscation masks, and perform dynamic mask addition. Based on the NPU TrustZone, the PMCC builds the model obfuscation engine CA (Client Application in the general OS) and the model obfuscation engine TA (Trusted Application in the TEE OS). To enable the model to access the model obfuscation engine TA during inference execution, the AI CPU operator mechanism and the on-card localhost socket of the NPU are used for relay.
 
@@ -320,16 +320,16 @@ int main() {
   std::vector<int64_t> fdShape = {1};
   void* fdDeviceAddr = nullptr;
 
-  int32_t fdToClose = 0;
-  int32_t dataType = 0;
-  int32_t hiddenSize = 4;
-  int32_t tpRank = 0;
-  int32_t modelObfSeedId = 123456;
-  int32_t dataObfSeedId = 654321;
-  int32_t cmd = 1;
-  int32_t threadNum = 4;
+  int32_t fdToClose = 0;            // fd returned by Setup when releasing resources; use 0 during initialization
+  int32_t dataType = 0;             // Data type number: 0=FLOAT, 1=FLOAT16, 2=INT8, 27=BF16
+  int32_t hiddenSize = 4;           // Hidden layer size
+  int32_t tpRank = 0;               // TP rank
+  int32_t modelObfSeedId = 123456;  // Model obfuscation factor ID
+  int32_t dataObfSeedId = 654321;   // Data obfuscation factor ID
+  int32_t cmd = 1;                  // 1=normal initialization, 2=high-precision initialization, 16=resource release
+  int32_t threadNum = 4;            // Number of CA/TA obfuscation threads; effective only when cmd is 1 or 2
   aclTensor* fd = nullptr;
-  std::vector<float> fdHostData = {-1};
+  std::vector<int32_t> fdHostData = {-1};
 
   // Create fd aclTensor
   ret = CreateAclTensor(fdHostData, fdShape, &fdDeviceAddr, aclDataType::ACL_INT32, &fd);
@@ -374,7 +374,7 @@ int main() {
   void *yDeviceAddr = nullptr;
 
   int32_t fdInput = fdData[0];
-  int32_t param = 4;
+  int32_t param = 0;
   aclTensor *x = nullptr;
   int32_t cmd2 = 1;
   aclTensor *y = nullptr;
@@ -428,7 +428,7 @@ int main() {
   modelObfSeedId = 0;
   dataObfSeedId = 0;
   cmd = 16;
-  threadNum = 4;
+  threadNum = 0;
 
   // 11. Call the CANN operator library API. Replace with the specific API name.
   uint64_t workspaceSize3 = 0;
@@ -453,7 +453,7 @@ int main() {
   ret = aclrtSynchronizeStream(stream);
   CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclrtSynchronizeStream failed. ERROR: %d\n", ret); return ret);
 
-  // 13. Release aclTensor and aclScalar used by the ObfuscationCalculate API. Modify based on the specific API interface.
+  // 13. Release aclTensor used by the ObfuscationCalculate API. Modify based on the specific API interface.
   aclDestroyTensor(x);
   aclDestroyTensor(y);
   aclDestroyTensor(fd);

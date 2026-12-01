@@ -4,7 +4,7 @@
 
 If an operator execution failure or accuracy anomaly occurs during operator execution, you can print information at each stage, such as Kernel intermediate results, for problem analysis and troubleshooting.
 
-### 1. Host-Side Log Acquisition Method
+### Host-Side Log Acquisition Method
 
 * **plog acquisition**
 
@@ -26,8 +26,11 @@ If an operator execution failure or accuracy anomaly occurs during operator exec
 
    Obtain exception information during aclnn interface invocation through the aclGetRecentErrMsg interface (refer to [acl API (C)](https://www.hiascend.com/document/detail/en/canncommercial/latest/API/appdevgapi/aclcppdevg_03_0004.html)). The usage method is as follows:
 
-   ```bash
-   printf(aclGetRecentErrMsg());
+   ```cpp
+   const char *errMsg = aclGetRecentErrMsg();
+   if (errMsg != nullptr) {
+       printf("%s\n", errMsg);
+   }
    ```
 
    The printed error message example is as follows:
@@ -36,7 +39,7 @@ If an operator execution failure or accuracy anomaly occurs during operator exec
    [PID:646612] 2026-01-24-11:53:44.671.727 AclNN_Parameter_Error(EZ1001): Expected a proper Tensor but got null for argument addmmTensor.self.
    ```
 
-### 2. Kernel Debugging
+### Kernel Debugging
 
 Common debugging methods are as follows:
 
@@ -69,11 +72,11 @@ For troubleshooting in complex scenarios, such as operator hangs or GM/UB access
 
 If an operator execution failure or accuracy anomaly occurs during operator execution, you can print information at each stage, such as Kernel intermediate results, for problem analysis and troubleshooting.
 
-### 1. Host-Side Log Acquisition Method
+### Host-Side Log Acquisition Method
 
-   Refer to the AI Core operator [Host-Side Log Acquisition Method](#1-host-side-log-acquisition-method)
+   Refer to the AI Core operator [Host-Side Log Acquisition Method](#host-side-log-acquisition-method)
 
-### 2. Kernel Debugging
+### Kernel Debugging
 
 Common debugging methods are as follows:
 
@@ -105,7 +108,7 @@ Common debugging methods are as follows:
 
   int64_t num_elements = input0->NumElements();
   // Print the number of input elements
-  KERNEL_LOG_INFO("Num of elements is %ld", data_size);
+  KERNEL_LOG_INFO("Num of elements is %ld", num_elements);
   ```
 
 ## Performance Tuning

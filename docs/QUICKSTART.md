@@ -22,7 +22,7 @@
 
 > 本指南以单算子编译过程为例，也支持编译整个算子库算子、离线编译等多种场景，更多编译参数说明请参见[《build参数说明》](zh/install/build.md)，编译过程中的常见问题均可参考[《源码构建指南》](zh/install/compile.md)。
 
-### 1. 进入项目源码
+### 进入项目源码
 
 - CANNLab云开发环境：
 
@@ -34,7 +34,7 @@
 
 - 非CANNLab云开发环境：
 
-  根据[release仓库](https://gitcode.com/cann/release-management)源码与CANN版本配套关系，执行如下命令下载源码，\$\{tag\_version\}替换为目标分支标签，例如9.0.0。
+  根据[release仓库](https://gitcode.com/cann/release-management)源码与CANN版本配套关系，执行如下命令下载源码，\$\{tag\_version\}替换为目标分支标签，例如v9.0.0。
 
   ```bash
   git clone -b ${tag_version} https://gitcode.com/cann/ops-ras.git && cd ops-ras
@@ -45,7 +45,7 @@
 > 1. 在源码目录执行`git describe --tags --always`（或`git log -1 --oneline`），查询当前源码版本。
 > 2. 在源码目录执行`git checkout ${tag_version}`，切换到目标分支源码，注意满足源码与CANN版本配套关系。使用tag检出后处于detached HEAD状态，此时直接执行`git pull`会提示`You are not currently on a branch.`；如需拉取最新源码，请先执行`git checkout <分支名>`切换到对应分支，或执行`git fetch`后重新检出目标tag。
 
-### 2. 编译AddExample算子
+### 编译AddExample算子
 
 通用命令格式：`bash build.sh --pkg --soc=<芯片版本> --ops=<算子名>`。
 
@@ -69,7 +69,7 @@ Self-extractable archive "cann-ops-ras-custom_linux-${arch}.run" successfully cr
 
 编译成功后，run包存放于项目根目录的build_out目录下。
 
-### 3. 安装AddExample算子包
+### 安装AddExample算子包
 
 ```bash
 ./build_out/cann-ops-ras-*linux*.run
@@ -77,7 +77,7 @@ Self-extractable archive "cann-ops-ras-custom_linux-${arch}.run" successfully cr
 
 `AddExample`安装在`${ASCEND_HOME_PATH}/opp/vendors`路径中，`${ASCEND_HOME_PATH}`表示CANN软件安装目录。
 
-### 4. 配置环境变量
+### 配置环境变量
 
 将自定义算子包的路径加入环境变量，确保运行时能够找到。
 
@@ -85,7 +85,7 @@ Self-extractable archive "cann-ops-ras-custom_linux-${arch}.run" successfully cr
 export LD_LIBRARY_PATH=${ASCEND_HOME_PATH}/opp/vendors/custom_ras/op_api/lib:${LD_LIBRARY_PATH}
 ```
 
-### 5. 快速验证：运行算子样例
+### 快速验证：运行算子样例
 
 通用的运行命令格式：`bash build.sh --run_example <算子名> <运行模式> <包模式> --vendor_name=<自定义算子包名>`。
 
@@ -100,7 +100,7 @@ bash build.sh --run_example add_example eager cust --vendor_name=custom --soc=${
 - <包模式>：cust
 - --vendor_name（可选）：vendor_name表示构建的自定义算子包名，默认名为custom
 
-> **注意**：运行样例时需确保`--soc`参数与编译算子包时使用的`--soc`取值一致，否则可能报`error 161001`（如`aclnnXxxGetWorkspaceSize failed`）。如遇此错误，请回到[编译AddExample算子](#2-编译addexample算子)核对`--soc`取值后重新编译安装。
+> **注意**：运行样例时需确保`--soc`参数与编译算子包时使用的`--soc`取值一致，否则可能报`error 161001`（如`aclnnXxxGetWorkspaceSize failed`）。如遇此错误，请回到[编译AddExample算子](#编译addexample算子)核对`--soc`取值后重新编译安装。
 
 预期输出：打印算子`AddExample`的加法计算结果，表明算子已成功部署并正确执行。
 
@@ -120,7 +120,7 @@ mean result[7] is: 2.000000
 
 本阶段目的是对已成功运行的AddExample算子尝试**修改Kernel代码**。
 
-### 1. 修改Kernel实现
+### 修改Kernel实现
 
 找到AddExample算子的核心Kernel实现文件`ops-ras/examples/add_example/op_kernel/add_example.h`，尝试将算子中的Add操作改为Mul操作：
 
@@ -139,7 +139,7 @@ __aicore__ inline void AddExample<T>::Compute(int32_t progress)
 }
 ```
 
-### 2. 编译与验证
+### 编译与验证
 
 重复[编译运行](#一编译运行)章节中的步骤：
 
@@ -151,7 +151,7 @@ __aicore__ inline void AddExample<T>::Compute(int32_t progress)
     bash build.sh --pkg --soc=${soc_version} --ops=add_example -j16
     ```
 
-    > **说明**：`${soc_version}`请根据实际芯片型号填写，取值方式同[编译AddExample算子](#2-编译addexample算子)中的说明。
+    > **说明**：`${soc_version}`请根据实际芯片型号填写，取值方式同[编译AddExample算子](#编译addexample算子)中的说明。
 
 2. **重新安装**：
 
@@ -183,7 +183,7 @@ __aicore__ inline void AddExample<T>::Compute(int32_t progress)
 
 本阶段以AddExample为例，在算子中添加打印并采集算子性能数据，以便后续问题分析定位。
 
-### 1. 算子打印
+### 算子打印
 
 算子如果出现执行失败、精度异常等问题，添加打印进行问题分析和定位。
 
@@ -215,7 +215,7 @@ __aicore__ inline void AddExample<T>::Compute(int32_t progress)
   DumpTensor(zLocal, 0, 128);
   ```
 
-### 2. 性能采集
+### 性能采集
 
 当算子功能验证正确后，可通过`msprof`工具采集算子性能数据。
 
@@ -241,7 +241,7 @@ __aicore__ inline void AddExample<T>::Compute(int32_t progress)
 
 本阶段通过修改AddExample算子example样例中的输入数据，验证该算子在多种场景下的功能正确性。
 
-### 1. 修改测试输入
+### 修改测试输入
 
 找到并编辑`AddExample`的`ops-ras/examples/add_example/examples/test_aclnn_add_example.cpp`，修改输入张量的形状和数值。
 
@@ -266,7 +266,7 @@ int main() {
 }
 ```
 
-### 2. 重新编译并验证
+### 重新编译并验证
 
 1. 由于只修改了example测试代码，无需重新编译算子包。
 

@@ -25,7 +25,7 @@
 
 - 接口功能：分为读密钥功能和加解密功能。读密钥功能获取spdm派生的加解密密钥并写入Device侧tensor，加解密功能使用已读取的密钥对device侧Tensor做加密/解密。
 
-  读密钥：读密钥前，Host和device已经通过spdm派生了加解密密钥，且调用者已经获取到要读取的密钥的keyId。读密钥时，通过uds从KMS-proxy按key_id、alg_type、key_type获取密钥，并写入device侧的aclTensor key中。
+  读密钥：读密钥前，Host和device已经通过spdm派生了加解密密钥，且调用者已经获取到要读取的密钥的key_id。读密钥时，通过uds从KMS-proxy按key_id、alg_type、key_type获取密钥，并写入device侧的aclTensor key中。
 
   加解密：加解密时，采用标准AES_CTR_128和AES_GCM_128算法计算加解密。使用的密钥为传入的device侧aclTensor key (已经由读密钥功能写入)。使用的iv和tag可由host传到device侧。
 
@@ -34,7 +34,7 @@
 每个算子分为两段式接口，必须先调用“aclnnCryptoGetWorkspaceSize”接口获取计算所需workspace大小以及包含了算子计算流程的执行器，再调用“aclnnCrypto”接口执行计算。
 
 ```c++
-aclnnStatus aclnnCryptoAicpuGetWorkspaceSize(
+aclnnStatus aclnnCryptoGetWorkspaceSize(
   const aclTensor      *key,
   const aclTensor      *inputText,
   aclTensor            *outputText,
@@ -48,7 +48,7 @@ aclnnStatus aclnnCryptoAicpuGetWorkspaceSize(
 ```
 
 ```c++
-aclnnStatus aclnnCryptoAicpu(
+aclnnStatus aclnnCrypto(
   void          *workspace,
   uint64_t       workspaceSize,
   aclOpExecutor *executor,
@@ -83,8 +83,8 @@ aclnnStatus aclnnCryptoAicpu(
     <tbody>
       <tr>
         <td>key(aclTensor*)</td>
-        <td>输入</td>
-        <td>算子使用的密钥。</td>
+        <td>输入/输出</td>
+        <td>算子使用的密钥。读密钥模式下作为输出，用于写入选定的密钥；加解密模式下作为输入读取密钥。</td>
         <td>不支持空Tensor。</td>
         <td>UINT8</td>
         <td>ND</td>
@@ -269,10 +269,10 @@ aclnnStatus aclnnCryptoAicpu(
   2. key、opConfig、out不能为空
   3. inputText和outputText不为空时，形状和大小要相同(类型相同，维数相同，每一维的大小相同)
   4. 不为空的入参类型必须符合表格里的类型约束
-  5. opConfig.algType = 1 (AES-CTR-128算法)时，tag可以为空(不为空也不会使用该参数)
-  6. opConfig.algType = 2 (AES-GCM-128算法)时，tag不能为空
-  7. opConfig的参数必须符合定义，version取值1,2，mode取值0,1,2，algType取值1,2，keyType取值1，keyId取值 [0, UINT32_MAX]，deviceId取值 [0,63]
-  8. 读密钥时必须传入正确的keyId (一个keyId对应一个spdm已派生的加解密密钥)，否则会报错
+  5. opConfig.alg_type = 1 (AES-CTR-128算法)时，tag可以为空(不为空也不会使用该参数)
+  6. opConfig.alg_type = 2 (AES-GCM-128算法)时，tag不能为空
+  7. opConfig的参数必须符合定义，version取值1,2，mode取值0,1,2，alg_type取值1,2，key_type取值1，key_id取值 [0, UINT32_MAX]，device_id取值 [0,63]
+  8. 读密钥时必须传入正确的key_id (一个key_id对应一个spdm已派生的加解密密钥)，否则会报错
 
 ## 调用示例
 
@@ -330,10 +330,10 @@ enum CryptoKeyType {
 struct OpConfig {
     uint32_t version; //A2A3version == 1 A5version == 2
     uint32_t mode;  // 1 enc, 2 dec
-    uint32_t alg_type; // CryptoAlgType 1 aes-128-ctr, 2 aes-128-gcm
-    uint32_t key_type; // 1
-    uint32_t key_id; // 1
-    uint32_t device_id; // 1
+    uint32_t alg_type;  // 算法类型：1 表示 AES-128-CTR，2 表示 AES-128-GCM
+    uint32_t key_type;  // 密钥类型：当前仅支持 1
+    uint32_t key_id;    // 密钥 id
+    uint32_t device_id; // 设备 id
 };
 
 int aes_128_ctr_encrypt(const unsigned char *key, const unsigned char *iv,
@@ -570,9 +570,9 @@ void HostCryptoGcm(unsigned char *key, unsigned char *iv, int text_len, unsigned
 int main(int argc, char *argv[]) {
     // ===================== 1. 初始化 =====================
 
-    int msg_len = std::stoi(argv[1]);
-    int mode = std::stoi(argv[2]);
-    int alg_type = std::stoi(argv[3]);
+    int msg_len = std::stoi(argv[1]);   // 消息长度（字节）
+    int mode = std::stoi(argv[2]);      // 工作模式：0 读取密钥，1 加密，2 解密
+    int alg_type = std::stoi(argv[3]);  // 算法类型：1 表示 AES-128-CTR，2 表示 AES-128-GCM
     printf("----------------msg_len = %d, mode = %d, alg = %d ----------------\n", msg_len, mode, alg_type);
     int32_t deviceId = 0;
     aclrtStream stream;
@@ -584,7 +584,7 @@ int main(int argc, char *argv[]) {
     std::vector<int64_t> shape_scalar = {1};       // 标量用shape [1]
     std::vector<int64_t> key_shape_data = {16};        // key shape
     std::vector<int64_t> input_shape_data = {msg_len};
-    std::vector<int64_t> iv_shape_data = {32};
+    std::vector<int64_t> iv_shape_data = {16};
     std::vector<int64_t> shape_op_cfg = {6};
     std::vector<int64_t> shape_output = {msg_len};      // 输出shape
     std::vector<int64_t> shape_y = {1};
@@ -613,7 +613,7 @@ int main(int argc, char *argv[]) {
     std::vector<uint8_t> inputHostData(msg_len, 0x00);         // 输入数据
 
     std::vector<uint8_t> ivHostData(16, 0x1f);            // iv
-    std::vector<uint32_t> opConfigHostData = {1, static_cast<uint32_t>(mode), static_cast<uint32_t>(alg_type), 1, 34, 0};          // 配置version, mode, alg_type, key_type, keyId, device_id
+    std::vector<uint32_t> opConfigHostData = {1, static_cast<uint32_t>(mode), static_cast<uint32_t>(alg_type), 1, 34, 0};          // 配置version, mode, alg_type, key_type, key_id, device_id
     std::vector<uint8_t> outputHostData(msg_len, 0);           // 输出
     std::vector<uint32_t> yHostData = {0};           // 输出
 
@@ -654,7 +654,7 @@ int main(int argc, char *argv[]) {
         &executor
     );
     CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnCryptoGetWorkspaceSize failed retCode: %d\n", ret); return ret);
-    printf("getworkspaceSIze %d\n", workspaceSize);
+    printf("getworkspaceSize %lu\n", workspaceSize);
     // 申请workspace
     void* workspaceAddr = nullptr;
     if (workspaceSize > 0) {
@@ -730,6 +730,7 @@ int main(int argc, char *argv[]) {
     aclDestroyTensor(opConfig);
     aclDestroyTensor(output);
     aclDestroyTensor(tagRefOptional);
+    aclDestroyTensor(y);
 
     aclrtFree(keyDeviceAddr);
     aclrtFree(inputDeviceAddr);
@@ -737,6 +738,7 @@ int main(int argc, char *argv[]) {
     aclrtFree(opConfigDeviceAddr);
     aclrtFree(outputDeviceAddr);
     aclrtFree(tagRefOptionalDeviceAddr);
+    aclrtFree(yDeviceAddr);
 
     if (workspaceSize > 0) {
         aclrtFree(workspaceAddr);
