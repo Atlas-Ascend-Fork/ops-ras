@@ -82,7 +82,7 @@ do
         fi
     done
 
-    if [[ "$file_path" == "common/"* || "$file_path" == "cmake/"* ]]; then
+    if [[ "$file_path" == "common/"* || "$file_path" == "cmake/"* || "$file_path" == "CMakeLists.txt" ]]; then
         build_all=1
     fi
 done

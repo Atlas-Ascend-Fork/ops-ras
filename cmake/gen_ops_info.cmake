@@ -39,7 +39,7 @@ function(kernel_src_copy)
       )
       add_dependencies(${KNCPY_TARGET} ${OP_NAME}_src_copy)
       if(ENABLE_CUSTOM AND ENABLE_ASC_BUILD)
-        return()
+        continue()
       endif()
       if(ENABLE_PACKAGE)
         install(
@@ -51,6 +51,10 @@ function(kernel_src_copy)
       add_dependencies(${KNCPY_TARGET} ${OP_NAME}_src_copy)
     endif()
   endforeach()
+
+  if(ENABLE_CUSTOM AND ENABLE_ASC_BUILD)
+    return()
+  endif()
 
   if(NOT HAS_KERNEL_SOURCES)
     message(STATUS "No RAS op_kernel sources found, skipping OPBASE atvoss and op_kernel payload.")
@@ -100,8 +104,9 @@ function(get_op_type_and_validate OP_DIR compute_unit op_name_var op_type_var is
   set(${op_name_var} "${op_name}" PARENT_SCOPE)
   set(cache_key "OP_CACHE_${op_name}_${compute_unit}")
 
-  if(DEFINED ${cache_key})
-    set(cached_op_type "${${cache_key}}")
+  get_property(op_type_cached GLOBAL PROPERTY "${cache_key}" SET)
+  if(op_type_cached)
+    get_property(cached_op_type GLOBAL PROPERTY "${cache_key}")
     if(cached_op_type)
       set(${op_type_var} "${cached_op_type}" PARENT_SCOPE)
       set(${is_valid_var} TRUE PARENT_SCOPE)
@@ -152,7 +157,7 @@ function(get_op_type_and_validate OP_DIR compute_unit op_name_var op_type_var is
 
   set(${op_type_var} "${op_type}" PARENT_SCOPE)
   set(${is_valid_var} TRUE PARENT_SCOPE)
-  set(${cache_key} "${op_type}" CACHE INTERNAL "Cached op_type for ${op_name} on ${compute_unit}")
+  set_property(GLOBAL PROPERTY "${cache_key}" "${op_type}")
 endfunction()
 
 
@@ -174,6 +179,8 @@ function(add_ops_impl_target)
     COMMAND rm -rf ${OPIMPL_OUT_DIR}/.impl_timestamp
     COMMAND touch ${OPIMPL_OUT_DIR}/.impl_timestamp
     DEPENDS ${CMAKE_SOURCE_DIR}/scripts/util/ascendc_impl_build.py
+            ${CMAKE_SOURCE_DIR}/scripts/util/opdesc_parser.py
+            ${CMAKE_SOURCE_DIR}/scripts/util/const_var.py
             ${OPIMPL_DEPENDS}
   )
   add_custom_target(${OPIMPL_TARGET} ALL
@@ -184,7 +191,8 @@ function(add_ops_impl_target)
   if(NOT PREPROCESS_ONLY)
     foreach(compute_unit ${ASCEND_COMPUTE_UNIT})
       set(compute_unit_op_cache "${compute_unit}_ALL_COMPUTE_PAIRS")
-      if(NOT DEFINED ${compute_unit_op_cache})
+      get_property(op_pairs_cached GLOBAL PROPERTY "${compute_unit_op_cache}" SET)
+      if(NOT op_pairs_cached)
         set(all_op_pairs)
         foreach(OP_DIR ${COMPILED_OP_DIRS})
           get_op_type_and_validate("${OP_DIR}" "${compute_unit}" op_name op_type is_valid)
@@ -195,10 +203,10 @@ function(add_ops_impl_target)
 
           list(APPEND all_op_pairs "${op_type}:${compute_unit}")
         endforeach()
-        set(${compute_unit_op_cache} ${all_op_pairs} CACHE STRING "compute_unit:${compute_unit}")
+        set_property(GLOBAL PROPERTY "${compute_unit_op_cache}" "${all_op_pairs}")
       endif()
 
-      set(cur_op_pairs ${${compute_unit_op_cache}})
+      get_property(cur_op_pairs GLOBAL PROPERTY "${compute_unit_op_cache}")
       if(ENABLE_EXPERIMENTAL)
         add_custom_command(OUTPUT ${OPIMPL_OUT_DIR}/${compute_unit}/.gen_timestamp
           COMMAND mkdir -m 700 -p ${OPIMPL_OUT_DIR}/${compute_unit}
@@ -221,13 +229,19 @@ function(add_ops_impl_target)
     endforeach()
   endif()
 
-  file(GLOB dynamic_impl ${OPIMPL_OUT_DIR}/dynamic/*.py)
   if(ENABLE_PACKAGE)
-    install(
-      FILES ${dynamic_impl}
-      DESTINATION ${OPIMPL_INSTALL_DIR}
-      OPTIONAL
-    )
+    if(IS_ABSOLUTE "${OPIMPL_INSTALL_DIR}")
+      set(dynamic_install_dir "${OPIMPL_INSTALL_DIR}")
+    else()
+      set(dynamic_install_dir "\${CMAKE_INSTALL_PREFIX}/${OPIMPL_INSTALL_DIR}")
+    endif()
+    # Resolve build-time generated adapters at installation, retaining the direct *.py scope.
+    install(CODE "
+      file(GLOB dynamic_impl LIST_DIRECTORIES FALSE \"${OPIMPL_OUT_DIR}/dynamic/*.py\")
+      if(dynamic_impl)
+        file(INSTALL DESTINATION \"${dynamic_install_dir}\" TYPE FILE OPTIONAL FILES \${dynamic_impl})
+      endif()
+    ")
   endif()
 endfunction()
 
@@ -310,6 +324,7 @@ function(merge_graph_headers)
     COMMAND ${ASCEND_PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/util/merge_proto.py
     ${proto_headers}
     --output-file ${MGPROTO_OUT_DIR}/ops_proto_ras.h
+    DEPENDS ${proto_headers} ${CMAKE_SOURCE_DIR}/scripts/util/merge_proto.py
   )
   add_custom_command(
     OUTPUT ${MGPROTO_OUT_DIR}/ops_proto_ras.cpp

@@ -14,12 +14,15 @@ import os
 from pathlib import Path
 import subprocess
 import logging as log
+import shlex
 
 
 def shell_exec(cmd, shell=False):
     try:
-        ps = subprocess.Popen(cmd, shell)
+        ps = subprocess.Popen(cmd, shell=shell)
         ps.communicate(timeout=180)
+        if ps.returncode:
+            raise subprocess.CalledProcessError(ps.returncode, cmd)
     except BaseException as e:
         log.error(f"shell_exec error: {e}")
         sys.exit(1)
@@ -43,12 +46,14 @@ def modify_gen_aclnn(build_path):
     for aclnn_cpp in auto_gen_cpps:
         (op_type, index) = search_file(aclnn_cpp)
         if op_type:
-            shell_exec(["bash", "-c", f"""sed -i 's/{op_type}_op_resource.h/op_resource_ras.h/g' {aclnn_cpp}"""],
-                       shell=False)
-            shell_exec(
-                ["bash", "-c", f"""sed -i 's/{op_type}_RESOURCES/AUTO_GEN_OP_RESOURCE({op_type})/g' {aclnn_cpp}"""],
-                shell=False)
-            shell_exec(["bash", "-c", f"sed -i '{index}i\\EXTERN_OP_RESOURCE({op_type})' {aclnn_cpp}"], shell=False)
+            quoted_path = shlex.quote(str(aclnn_cpp))
+            commands = (
+                f"sed -i 's/{op_type}_op_resource.h/op_resource_ras.h/g' {quoted_path}",
+                f"sed -i 's/{op_type}_RESOURCES/AUTO_GEN_OP_RESOURCE({op_type})/g' {quoted_path}",
+                f"sed -i '{index}i\\EXTERN_OP_RESOURCE({op_type})' {quoted_path}",
+            )
+            for command in commands:
+                shell_exec(["bash", "-c", command], shell=False)
     return
 
 if __name__ == '__main__':

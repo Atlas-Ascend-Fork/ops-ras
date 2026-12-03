@@ -22,7 +22,7 @@ def merge_ini_files(ini_files, output_file):
     """
     if not ini_files:
         print("[ERROR] No ini files input.")
-        return
+        return False
 
     merged_config = configparser.RawConfigParser()
     merged_config.optionxform = str
@@ -54,10 +54,12 @@ def merge_ini_files(ini_files, output_file):
                 f.write(f"[{section}]\n")
                 for key, value in merged_config.items(section):
                     f.write(f"{key}={value}\n")
-                f.write(f"\n")
+                f.write("\n")
         print(f"[Info] ini files success merged to {output_file}")
+        return True
     except Exception as e:
         print(f"[ERROR] merge ini files failed: {e}")
+        return False
 
 
 def parse_args(argv):
@@ -74,4 +76,5 @@ if __name__ == "__main__":
 
     ini_files = args.argv[1:]
     output_file = args.output_file[0]
-    merge_ini_files(ini_files, output_file)
+    if not merge_ini_files(ini_files, output_file):
+        sys.exit(1)

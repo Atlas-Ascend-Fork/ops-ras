@@ -36,10 +36,15 @@ def main(ori_json, split_num):
     op_list = binary_json.get("op_list", list())
     op_list_num = len(op_list)
     split_value = (op_list_num + split_num - 1) // split_num
-    split_real_num = (op_list_num + split_value - 1) // split_value
-    split_value_list = [split_value] * split_real_num + [0] * (split_num - split_real_num)
-    split_tail_value = op_list_num - (split_real_num - 1) * split_value
-    split_value_list[split_real_num - 1] = split_tail_value
+    split_real_num = (
+        (op_list_num + split_value - 1) // split_value if op_list_num else 0
+    )
+    split_value_list = [split_value] * split_real_num + [0] * (
+        split_num - split_real_num
+    )
+    if split_real_num:
+        split_tail_value = op_list_num - (split_real_num - 1) * split_value
+        split_value_list[split_real_num - 1] = split_tail_value
     for idx, _split_value in enumerate(split_value_list):
         new_binary_json = {"op_type": op_type}
         new_binary_json["op_list"] = list()

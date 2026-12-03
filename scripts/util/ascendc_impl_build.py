@@ -411,7 +411,7 @@ class AdpBuilder(opdesc_parser.OpDesc):
             arg = att
             if default and self.argsdefv[i + argidx] is not None:
                 if self.attr_val.get(att).get('type') == 'str':
-                    arg += '="' + self.argsdefv[i + argidx] + '"'
+                    arg += "=" + repr(self.argsdefv[i + argidx])
                 elif self.attr_val.get(att).get('type') == 'bool':
                     arg += '=' + self.argsdefv[i + argidx].capitalize()
                 elif self.attr_val.get(att).get('type') == 'list_bool':
@@ -500,10 +500,6 @@ class AdpBuilder(opdesc_parser.OpDesc):
             attrval = self.attr_val.get(attr).get('defaultValue')
             if attrval is not None:
                 optional = True
-                if type == "bool":
-                    attrval = attrval.capitalize()
-                elif type == "str":
-                    attrval = "\"" + attrval + "\""
                 self.argsdefv.append(attrval)
                 continue
             if optional:

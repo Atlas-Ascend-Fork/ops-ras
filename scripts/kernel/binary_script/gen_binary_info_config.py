@@ -38,7 +38,7 @@ def load_json(json_file: str):
 
 
 def get_specified_suffix_file(root_dir, suffix):
-    specified_suffix = os.path.join(root_dir, '**/*{}'.format(suffix))
+    specified_suffix = os.path.join(glob.escape(root_dir), '**/*{}'.format(suffix))
     all_suffix_files = glob.glob(specified_suffix, recursive=True)
     return all_suffix_files
 
@@ -84,7 +84,6 @@ def gen_inputs_or_outputs_config(op_type, inputs_or_outputs):
     if inputs_or_outputs is None:
         return None
     inputs_or_outputs_list = []
-    tmp_list = []
     for in_or_out in inputs_or_outputs:
         if in_or_out is None:
             if op_type not in optional_op:
@@ -98,8 +97,7 @@ def gen_inputs_or_outputs_config(op_type, inputs_or_outputs):
             param_type = io.get('paramType')
             if param_type == 'dynamic':
                 in_dict = gen_input_or_output_config(io)
-                tmp_list.append(in_dict)
-                inputs_or_outputs_list.append(tmp_list)
+                inputs_or_outputs_list.append([in_dict])
     return inputs_or_outputs_list
 
 
@@ -177,8 +175,7 @@ def add_simplified_config(op_type, core_type, task_ration, support_info, bin_pat
                   is {}'.format(op_type, old_key_mode, key_mode))
             simplified_mode_not_same_op.append(op_type)
         flag = (op_cfg.get('params') is not None) and (op_type not in optional_op) and (op_type not in need_to_cut_op)
-        params_flag = judge_params_info(old_params_dict, params_dict)
-        if flag and not params_flag:
+        if flag and not judge_params_info(old_params_dict, params_dict):
             print('[WARNING] op_type is {}, old_params_dict is {}, new_params_dict \
                   is {}'.format(op_type, op_cfg.get('params'), params_dict))
             need_to_cut_op.append(op_type)
@@ -323,7 +320,6 @@ def modify_binary_list_with_config(binary_cfg: dict, cfg_dir: str):
 
 
 def gen_binary_info_config(kernel_dir, soc):
-    suffix = 'json'
     config = {}
     bin_dir = os.path.join(kernel_dir, soc)
     cfg_dir = os.path.join(kernel_dir, 'config', soc)

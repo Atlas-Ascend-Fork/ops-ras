@@ -19,10 +19,11 @@ if (TARGET ${OPHOST_NAME}_infer_obj OR TARGET ${OPHOST_NAME}_tiling_obj OR TARGE
     )
     add_custom_command(TARGET ${OPHOST_NAME}_static
                        POST_BUILD
-                       COMMAND python3 ${PROJECT_SOURCE_DIR}/scripts/util/build_opp_kernel_static.py
-                                        GenerateSymbol -l ${PROJECT_SOURCE_DIR}/build/lib${OPHOST_NAME}_static.a
-                                        -s ${PROJECT_SOURCE_DIR}/build/${OPHOST_NAME}.txt
-                        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin_tmp)
+                       COMMAND python3 "${PROJECT_SOURCE_DIR}/scripts/util/build_opp_kernel_static.py"
+                                        GenerateSymbol -l "$<TARGET_FILE:${OPHOST_NAME}_static>"
+                                        -s "${CMAKE_BINARY_DIR}/${OPHOST_NAME}.txt"
+                        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin_tmp"
+                        VERBATIM)
     target_link_libraries(
         ${OPHOST_NAME}_static
         PRIVATE $<BUILD_INTERFACE:intf_pub_cxx17>
@@ -55,10 +56,11 @@ if (TARGET ${OPHOST_NAME}_opapi_obj OR TARGET opbuild_gen_aclnn_all)
     )
     add_custom_command(TARGET ${OPAPI_NAME}_static
                     POST_BUILD
-                    COMMAND python3 ${PROJECT_SOURCE_DIR}/scripts/util/build_opp_kernel_static.py
-                                    GenerateSymbol -l ${PROJECT_SOURCE_DIR}/build/lib${OPAPI_NAME}_static.a
-                                    -s ${PROJECT_SOURCE_DIR}/build/${OPAPI_NAME}.txt
-                    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin_tmp)
+                    COMMAND python3 "${PROJECT_SOURCE_DIR}/scripts/util/build_opp_kernel_static.py"
+                                    GenerateSymbol -l "$<TARGET_FILE:${OPAPI_NAME}_static>"
+                                    -s "${CMAKE_BINARY_DIR}/${OPAPI_NAME}.txt"
+                    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin_tmp"
+                    VERBATIM)
 endif()
 
 add_custom_target(${OPSTATIC_NAME})

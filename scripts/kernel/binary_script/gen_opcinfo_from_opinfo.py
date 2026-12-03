@@ -114,7 +114,7 @@ if __name__ == '__main__':
 
     # wr result to output file
     if out_csv_file is not None:
-        fd = os.open(out_csv_file, os.O_RDWR | os.O_CREAT, 0o755)
+        fd = os.open(out_csv_file, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o755)
         with os.fdopen(fd, "w+") as f:
             writer = csv.DictWriter(f, wr_header)
             writer.writeheader()

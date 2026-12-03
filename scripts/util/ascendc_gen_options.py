@@ -13,9 +13,6 @@
 import sys
 import stat
 import os
-import re
-import json
-import const_var
 
 
 def write_options_to_file(file_name: str, options_str: str, \
@@ -38,14 +35,15 @@ def gen_compile_options(compile_options_file: str, op_type: str, \
     opc_debug_config = []
     opc_tiling_keys = ""
     for opts in compile_options:
-        if "oom" in opts:
+        option_name = opts.partition("=")[0]
+        if option_name == "--oom":
             if opts == "--oom":
                 opc_debug_config.append("oom")
             else:
                 raise RuntimeError(f"Unknown oom option format {opts}")
-        elif "--save-temp-files" in opts:
+        elif opts == "--save-temp-files":
             opc_debug_config.append("dump_cce")
-        elif "--tiling_key" in opts:
+        elif option_name == "--tiling_key":
             keys = opts.strip().split('=')[1].split(',')
             keys_str = ";".join([key for key in keys])
             opc_tiling_keys = keys_str

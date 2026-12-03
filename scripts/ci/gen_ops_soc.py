@@ -69,7 +69,7 @@ def extract_static_map_configs(content):
                 if config not in configs:
                     configs.append(config)
 
-    return list(set(configs))
+    return sorted(set(configs))
 
 
 def extract_set_ascend_config_calls(content):
@@ -94,7 +94,7 @@ def extract_set_ascend_config_calls(content):
         if dst_version not in configs:
             configs.append(dst_version)
 
-    return list(set(configs))
+    return sorted(set(configs))
 
 
 def extract_foreach_opdef_configs(content):
@@ -115,7 +115,7 @@ def extract_foreach_opdef_configs(content):
         config_str = match.strip()
         configs.extend(parse_foreach_config(config_str))
 
-    return list(set(configs))
+    return sorted(set(configs))
 
 
 def extract_traditional_aicore_configs(content):
@@ -162,12 +162,12 @@ def extract_ai_core_configs(file_path):
         static_map_configs = extract_static_map_configs(content)
         set_ascend_configs = extract_set_ascend_config_calls(content)
 
-        all_other_configs = list(set(static_map_configs + set_ascend_configs))
+        all_other_configs = sorted(set(static_map_configs + set_ascend_configs))
         if all_other_configs:
             configs.extend(all_other_configs)
 
         # 去重并返回
-        return list(set(configs))
+        return sorted(set(configs))
 
     except Exception as e:
         print(f"读取文件 {file_path} 时出错: {e}")

@@ -40,5 +40,6 @@ def main(ori_json, new_json, impl_mole):
     wr_json(binary_json, new_json)
 
 
-if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+if __name__ == "__main__":
+    if main(sys.argv[1], sys.argv[2], sys.argv[3]) is False:
+        sys.exit(1)

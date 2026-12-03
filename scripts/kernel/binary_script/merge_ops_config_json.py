@@ -27,7 +27,9 @@ def read_json_file(file_path):
 
 def write_json_file(file_path, merged_data):
     if not merged_data:
-        return
+        raise ValueError(
+            "No operator configurations found; refusing to reuse a stale output"
+        )
     try:
         with open(file_path, "w", encoding="utf-8") as f:
             json.dump(merged_data, f, ensure_ascii=False, indent=2)
@@ -37,11 +39,19 @@ def write_json_file(file_path, merged_data):
 
 
 def merge_json_files(config_path):
+    config_path = os.path.abspath(config_path)
     pattern = os.path.join(config_path, "*.json")
     files = glob.glob(pattern)
     result_file = os.path.join(config_path, os.path.basename(config_path) + "_binary.json")
     if result_file in files:
         files.remove(result_file)
+    if not files:
+        if os.path.exists(result_file):
+            raise ValueError(
+                "No operator configurations found; refusing to reuse a stale output"
+            )
+        print(f"WARNING: no operator configuration json in {config_path}, skip merge")
+        return
     print("ops config files:", result_file)
     merged_data = {}
     for file in files:

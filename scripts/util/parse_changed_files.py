@@ -13,7 +13,7 @@
 import os
 import sys
 import logging
-from dependency_parser import OpDependenciesParser
+from dependency_parser import OpDependenciesParser, is_registered_operator_path
 
 
 OP_CATEGORY_LIST = []
@@ -83,7 +83,8 @@ if __name__ == '__main__':
     with open(changed_files_info_file) as or_f:
         changed_files = or_f.readlines()
     for changed_file in changed_files:
-        if not os.path.exists(r'{}'.format(changed_file.strip())):
+        if not os.path.exists(changed_file.strip()) and not is_registered_operator_path(
+                changed_file, os.getenv('BASE_PATH'), parser):
             continue
         for ut_matcher in UT_MATCHERS.values():
             if ut_matcher.match(changed_file):

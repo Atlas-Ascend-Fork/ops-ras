@@ -13,7 +13,7 @@
 import os
 import sys
 import logging
-from dependency_parser import OpDependenciesParser
+from dependency_parser import OpDependenciesParser, is_registered_operator_path
 
 
 logger = logging.getLogger()
@@ -35,7 +35,8 @@ if __name__ == '__main__':
     OP_CATEGORY_LIST.extend(parser.get_category_list())
     ops = set()
     for changed_file in changed_files:
-        if not os.path.exists(r'{}'.format(changed_file.strip())):
+        if not os.path.exists(changed_file.strip()) and not is_registered_operator_path(
+                changed_file, BASE_PATH, parser):
             continue
         changed_file = str(os.path.relpath(changed_file, BASE_PATH)).strip()
         files = changed_file.split('/')

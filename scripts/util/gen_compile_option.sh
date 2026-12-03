@@ -9,7 +9,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
-FILE_NAME="$(basename $0)"
+FILE_NAME="$(basename "$0")"
 
 call_write_scripts() {
   local op_type="$1"
@@ -114,18 +114,18 @@ function get_kernel_option_config_file() {
 }
 
 main() {
-  echo "[INFO]excute file: $0 $*"
+  echo "[INFO]execute file: $0 $*"
   local all_pairs=("$@")
   if [ ${#all_pairs[@]} -eq 0 ]; then
     echo "[WARNING] No op pairs provided"
     exit 0
   fi
-  local workdir=$(cd "$(dirname $0)" && pwd)
-  local topdir=$(readlink -f ${workdir}/../..)
+  local workdir=$(cd "$(dirname "$0")" && pwd)
+  local topdir=$(readlink -f "${workdir}/../..")
   local binary_param_dir=${topdir}/build/tbe
   for pair in "${all_pairs[@]}"; do
     if [[ "$pair" != *:* ]]; then
-      echo "[ERROR] Invaild format: '$pair'. Expected: op_type:compute_unit"
+      echo "[ERROR] Invalid format: '$pair'. Expected: op_type:compute_unit"
       continue
     fi
     local op_type="${pair%%:*}"
@@ -134,12 +134,12 @@ main() {
 
     local ascendc_config_file="${topdir}/scripts/kernel/binary_config/ascendc_config.json"
     local key_word_in_list="\"name\":\s*\"${op_type}\""
-    local ascendc_op_conf=$(grep ${key_word_in_list} ${ascendc_config_file} | grep -w $soc_version_lower)
+    local ascendc_op_conf=$(grep "${key_word_in_list}" "${ascendc_config_file}" | grep -w "$soc_version_lower")
 
     json_line=$(echo "$ascendc_op_conf" | tr -d '\n\r')
 
-    local kernel_config_file=$(get_kernel_option_config_file ${workdir} ${soc_version_lower})
-    local kernel_config_file_all=$(get_kernel_option_config_file ${workdir} "ALL")
+    local kernel_config_file=$(get_kernel_option_config_file "${workdir}" "${soc_version_lower}")
+    local kernel_config_file_all=$(get_kernel_option_config_file "${workdir}" "ALL")
 
     local auto_sync=""
     local compile_options=""
@@ -190,7 +190,9 @@ main() {
       }')
     fi
 
-    call_write_scripts "$op_type" "$soc_version_lower" "$auto_sync" "$compile_options"
+    if ! call_write_scripts "$op_type" "$soc_version_lower" "$auto_sync" "$compile_options"; then
+      return 1
+    fi
   done
   exit 0
 }

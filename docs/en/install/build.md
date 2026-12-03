@@ -46,14 +46,12 @@ bash build.sh --help
 | --static         | Optional     | When configured, it means generating a static library file, including libcann_ras_static.a and aclnn interface header files. Combined with the --pkg parameter, it generates a static library compressed package.|
 | --vendor_name    | Optional     | Specifies the name of the custom operator package. The default value is custom.                                                   |
 | --build-type     | Optional     | Enables debug mode. Optional types: Release/Debug. The default is Release. When the value is Debug, it cannot be used with --mssanitizer, --oom, --dump_cce at the same time         |
-| --debug          | Optional     | Enables debug mode.                                                                     |
 | --cov            | Optional     | Reserved parameter, developers do not need to pay attention for now.                                                              |
 | --noexec         | Optional     | Only compiles the unit test binary file without automatically executing the compiled UT executable file.                                              |
 | --opkernel       | Optional     | Compiles the binary kernel.                                                     |
 | --pkg            | Optional     | Generates the installation package. Cannot be used with -u (UT mode) or --ophost, --opapi at the same time.                           |
 | --pkg-type       | Optional     | Package format: run/deb/rpm/all. Defaults to run and requires --pkg. deb/rpm/all support built-in, non-static packages only. |
 | --asan           | Optional     | Enables host-side ASAN (AddressSanitizer) memory detection function.                                           |
-| --valgrind       | Optional     | Reserved parameter, developers do not need to pay attention for now.                                                              |
 | --make_clean     | Optional     | Executes basic cleanup operations (cleans compilation products). The script exits after execution.                                          |
 | --make_clean_all | Optional     | Executes complete cleanup operations (deletes all compilation-related files). The script exits after execution.                                   |
 | --ophost         | Optional     | Compiles the libophost_ras.so library. Cannot be used with --pkg, --ops at the same time.                                      |
@@ -66,6 +64,5 @@ bash build.sh --help
 | --oom            | Optional     | Enables kernel-side oom memory detection function.                                                   |
 | --dump_cce       | Optional     | Enables kernel-side dump precompiled file function.                                                      |
 | --cann_3rd_lib_path| Optional   | The directory where third-party libraries are stored in the offline compilation scenario.                                                   |
-| --simulator      | Optional     | Used in combination with --run_example to enable simulator mode to execute --run_example tasks. In simulator mode, the corresponding simulator library will be linked according to soc_version.          |
 | --bisheng_flags  | Optional     | Specifies the BiSheng compiler compilation parameters. Multiple compilation parameters are separated by English commas ",". Cannot be used with --mssanitizer, --oom, --dump_cce at the same time.     |
 | --kernel_template_input    | Optional     | Specifies the tilingKey template when compiling the kernel. Only one template can be specified. Used with --ops and only one operator can be specified. It will not compile the binary files of other operators that this operator depends on.     |

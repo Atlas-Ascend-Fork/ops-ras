@@ -10,13 +10,14 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
-import sys
 import os
 
 
 OP_ALL = '__ALLOP__'
 SOC_ALL = '__ALLSOC__'
 SOC_TO_SHORT_SOC_MAP = {
+    "ascend950": "ascend950",
+    "ascend950pr_9599": "ascend950",
     "ascend910a": "ascend910",
     "ascend910proa": "ascend910",
     "ascend910b": "ascend910",
@@ -107,7 +108,7 @@ class OpDesc:
 
     @staticmethod
     def _parse_str(conf: str) -> str:
-        return conf.split('=')[1]
+        return conf.split('=', 1)[1]
 
     @staticmethod
     def _parse_list(conf: str) -> list:
@@ -229,7 +230,7 @@ def _is_op_type_in_opdesc(op_descs: list, op_type: str):
 
 def _set_all_options_to_opdescs(op_descs, soc_ver_compile_options):
     for op in op_descs:
-        op.custom_all_compile_options = soc_ver_compile_options
+        op.custom_all_compile_options.update(soc_ver_compile_options)
 
 
 def _set_options_to_opdesc(op_descs, op_type, soc_ver_compile_options):
@@ -263,7 +264,7 @@ def _get_op_custom_options(op_descs: list, auto_gen_dir: str):
             op_type = param_list[0]
             if op_type.upper() == 'ALL':
                 op_type = OP_ALL
-            if op_type != OP_ALL and _is_op_type_in_opdesc(op_descs, op_type) == False:
+            if op_type != OP_ALL and not _is_op_type_in_opdesc(op_descs, op_type):
                 continue
             soc_ver_compile_options = {}
             soc_ver = param_list[1]

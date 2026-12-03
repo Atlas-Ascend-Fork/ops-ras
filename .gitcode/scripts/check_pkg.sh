@@ -68,7 +68,7 @@ mkdir -p ${WORKSPACE}/single
 if [ ${#ops_name[@]} -eq 0 ]; then
     echo "no operator need to build single package"
     cd ${WORKSPACE}
-    tar -zcf single.tar.gz single/
+    tar --no-recursion -zcf single.tar.gz single/
     exit 0
 fi
 

@@ -464,6 +464,13 @@ function(AddOpTestCase opName supportedSocVersion otherCompileOptions)
         add_custom_target(pre_op_kernel_ut)
     endif()
 
+    set(CUSTOM_TILING_DATA_KEYS "")
+    string(REGEX MATCH "-DUT_CUSTOM_TILING_DATA_KEYS=([^ ]+)" matchedPart "${otherCompileOptions}")
+    if(CMAKE_MATCH_1)
+        set(CUSTOM_TILING_DATA_KEYS ${CMAKE_MATCH_1})
+        string(REGEX REPLACE "-DUT_CUSTOM_TILING_DATA_KEYS=[^ ]+" "" otherCompileOptions "${otherCompileOptions}")
+    endif()
+
     foreach(oriSocVersion ${supportedSocVersion})
         ## standardize socVersion
         string(REPLACE "ascend" "Ascend" socVersion "${oriSocVersion}")
@@ -556,26 +563,23 @@ function(AddOpTestCase opName supportedSocVersion otherCompileOptions)
                 set(gen_tiling_head_file ${OPS_RAS_DIR}/tests/ut/op_kernel/scripts/gen_tiling_head_file.sh)
                 set(gen_tiling_so_path ${CMAKE_CURRENT_BINARY_DIR}/lib${opName}_${socVersion}_tiling_tmp.so)
                 set(gen_tiling_head_tag ${opName}_${socVersion}_gen_head)
-                set(gen_cmd "bash ${gen_tiling_head_file} ${opType} ${opName} ${gen_tiling_so_path} ${CUSTOM_TILING_DATA_KEYS}")
+                set(gen_cmd bash "${gen_tiling_head_file}" "${opType}" "${opName}" "${gen_tiling_so_path}")
+                if(NOT "${CUSTOM_TILING_DATA_KEYS}" STREQUAL "")
+                    list(APPEND gen_cmd "${CUSTOM_TILING_DATA_KEYS}")
+                endif()
                 message("gen tiling head file to ${tilingFile}, command:")
                 message("${gen_cmd}")
                 add_custom_command(OUTPUT ${tilingFile}
                     COMMAND rm -f ${tilingFile}
-                    COMMAND bash -c ${gen_cmd}
+                    COMMAND ${gen_cmd}
                     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
                     DEPENDS ${opName}_${socVersion}_tiling_tmp
+                    VERBATIM
                 )
                 add_custom_target(${gen_tiling_head_tag} ALL
                     DEPENDS ${tilingFile}
                 )
             endif()
-        endif()
-        set(CUSTOM_TILING_DATA_KEYS "")
-        string(REGEX MATCH "-DUT_CUSTOM_TILING_DATA_KEYS=([^ ]+)" matchedPart "${otherCompileOptions}")
-        if(CMAKE_MATCH_1)
-            set(CUSTOM_TILING_DATA_KEYS ${CMAKE_MATCH_1})
-            string(REGEX REPLACE "-DUT_CUSTOM_TILING_DATA_KEYS=[^ ]+" "" modifiedString ${otherCompileOptions})
-            set(otherCompileOptions ${modifiedString})
         endif()
         string(REPLACE " " ";" options "${otherCompileOptions}")
         foreach(option IN LISTS options)

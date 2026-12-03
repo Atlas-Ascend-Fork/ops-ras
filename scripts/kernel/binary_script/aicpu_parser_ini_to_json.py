@@ -36,8 +36,7 @@ def parse_ini_files(ini_files):
     tbe_ops_info = {}
     for ini_file in ini_files:
         if not os.path.exists(ini_file):
-            log.warning("ini file %s not exists!", ini_file)
-            continue
+            raise FileNotFoundError(f"ini file {ini_file} not exists!")
         parse_ini_to_obj(ini_file, tbe_ops_info)
     return tbe_ops_info
 

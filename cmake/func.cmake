@@ -8,7 +8,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
-# 为target link依赖库 useage: add_modules(MODE SUB_LIBS EXTERNAL_LIBS) SUB_LIBS 为内部创建的target, EXTERNAL_LIBS为外部依赖的target
+# 为target link依赖库 usage: add_modules(MODE SUB_LIBS EXTERNAL_LIBS) SUB_LIBS 为内部创建的target, EXTERNAL_LIBS为外部依赖的target
 function(add_modules)
   set(oneValueArgs MODE)
   set(multiValueArgs TARGETS SUB_LIBS EXTERNAL_LIBS)
@@ -290,7 +290,7 @@ macro(add_op_subdirectory)
   endforeach()
 endmacro()
 
-# useage: add_category_subdirectory 根据ASCEND_OP_NAME和ASCEND_COMPILE_OPS添加指定算子工程
+# usage: add_category_subdirectory 根据ASCEND_OP_NAME和ASCEND_COMPILE_OPS添加指定算子工程
 # ASCEND_OP_NAME 指定的算子 ASCEND_COMPILE_OPS  编译需要的算子
 macro(add_category_subdirectory)
   foreach(op_category ${OP_CATEGORY_LIST})
@@ -437,7 +437,7 @@ function(add_tiling_sources source_dir tiling_dir disable_in_opp)
   endif()
 endfunction()
 
-# useage: add_modules_sources(DIR OPTYPE ACLNNTYPE ACLNN_EXTRA_VERSION DEPENDENCIES COMPUTE_UNIT TILING_DIR DISABLE_IN_OPP) ACLNNTYPE 支持类型aclnn/aclnn_inner/aclnn_exclude OPTYPE 和 ACLNNTYPE
+# usage: add_modules_sources(DIR OPTYPE ACLNNTYPE ACLNN_EXTRA_VERSION DEPENDENCIES COMPUTE_UNIT TILING_DIR DISABLE_IN_OPP) ACLNNTYPE 支持类型aclnn/aclnn_inner/aclnn_exclude OPTYPE 和 ACLNNTYPE
 # DEPENDENCIES 算子依赖
 # ACLNNEXTRAVERSION 算子版本(ex., v2, v3, 5, etc.)
 # COMPUTE_UNIT 设置支持芯片版本号，必须与TILING_DIR一一对应，示例：ascend910b ascend950
@@ -533,7 +533,7 @@ function(add_modules_sources)
       elseif(${AclnnType} STREQUAL "no_need_aclnn")
         message(STATUS "aicpu or host aicpu no need aclnn.")
       else()
-        message(FATAL_ERROR "ACLNN TYPE UNSPPORTED, ONLY SUPPORT aclnn/aclnn_inner/aclnn_exclude")
+        message(FATAL_ERROR "ACLNN TYPE UNSUPPORTED, ONLY SUPPORT aclnn/aclnn_inner/aclnn_exclude")
       endif()
     endforeach()
   else()
@@ -549,7 +549,7 @@ function(add_modules_sources)
   endif()
 endfunction()
 
-# useage: add_graph_plugin_sources()
+# usage: add_graph_plugin_sources()
 macro(add_graph_plugin_sources)
   set(SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -624,12 +624,13 @@ endfunction()
 # get op_type from *_binary.json
 ###################################################################################################
 function(get_op_type_from_binary_json BINARY_JSON OP_TYPE)
-  execute_process(COMMAND grep -w op_type ${BINARY_JSON} OUTPUT_VARIABLE op_type)
-  string(REGEX REPLACE "\"op_type\"" "" op_type ${op_type})
-  string(REGEX MATCH "\".+\"" op_type ${op_type})
-  string(REGEX REPLACE "\"" "" op_type ${op_type})
-
-  set(${OP_TYPE} ${op_type} PARENT_SCOPE)
+  file(READ "${BINARY_JSON}" binary_content)
+  string(REGEX MATCH "\"op_type\"[ \t\r\n]*:[ \t\r\n]*\"([^\"]*)\"" op_type_match "${binary_content}")
+  set(op_type "")
+  if(op_type_match)
+    set(op_type "${CMAKE_MATCH_1}")
+  endif()
+  set(${OP_TYPE} "${op_type}" PARENT_SCOPE)
 endfunction()
 
 ###################################################################################################

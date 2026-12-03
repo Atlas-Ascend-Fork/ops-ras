@@ -9,18 +9,17 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
-echo $@
+echo "$@"
 top_dir=$1
 output_json=$2
 first_json=$3
 shift 3
 
 merge_json_tool="${top_dir}/scripts/util/insert_op_info.py"
->$output_json
 
 if [[ -f "$first_json" ]]
 then
-    cp -f $first_json $output_json
+    cp -f -- "$first_json" "$output_json" || exit $?
 else
     echo "[ERROR] ${first_json} is not a file"
     exit 1
@@ -30,8 +29,9 @@ for single_json in "$@"
 do
     if [[ -f "${single_json}" ]]
     then
-        python3 ${top_dir}/scripts/util/insert_op_info.py ${single_json} ${output_json}
+        python3 "$merge_json_tool" "$single_json" "$output_json" || exit $?
     else
         echo "[ERROR] ${single_json} is not a file"
+        exit 1
     fi
 done

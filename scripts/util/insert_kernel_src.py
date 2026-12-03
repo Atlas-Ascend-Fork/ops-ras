@@ -50,12 +50,14 @@ def insert_ini_kernel_src(kernel_srcs, src_path, compute_unit):
 
         section_name = f"[{op_name}]"
         found_section = False
-        section_end_index = -1
+        section_start_index = -1
+        section_end_index = len(lines)
 
         for i, line in enumerate(lines):
             line = line.strip()
             if line == section_name:
                 found_section = True
+                section_start_index = i
                 continue
 
             if not found_section:
@@ -71,16 +73,19 @@ def insert_ini_kernel_src(kernel_srcs, src_path, compute_unit):
             continue
 
         kernel_src_found = False
-        for i in range(lines.index(f"{section_name}\n"), section_end_index):
+        for i in range(section_start_index + 1, section_end_index):
             line = lines[i].strip()
-            if line.startswith("kernelSrc.value=") and not default_kernel_src:
-                old_value = line.split('=', 1)[1].strip()
+            if line.partition("=")[0].strip() != "kernelSrc.value":
+                continue
+            if not default_kernel_src:
                 lines[i] = f"kernelSrc.value={arch_path}\n"
-                kernel_src_found = True
-                break
+            kernel_src_found = True
+            break
 
         if not kernel_src_found:
-            insert_pos = lines.index(f"{section_name}\n") + 1
+            insert_pos = section_start_index + 1
+            if not lines[section_start_index].endswith("\n"):
+                lines[section_start_index] += "\n"
             new_line = f"kernelSrc.value={arch_path}\n"
             lines.insert(insert_pos, new_line)
     with open(ini_path, 'w', encoding='utf-8') as f:

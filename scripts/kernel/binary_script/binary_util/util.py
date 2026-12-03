@@ -87,7 +87,7 @@ class CompileParam:
 
 
 def wr_json(json_obj, json_file):
-    flags = os.O_WRONLY | os.O_CREAT
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
     modes = stat.S_IWUSR | stat.S_IRUSR
     with os.fdopen(os.open(json_file, flags, modes), "w") as f:
         json.dump(json_obj, f, indent=2)

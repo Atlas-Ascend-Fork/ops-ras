@@ -257,7 +257,7 @@ def check_op_info(tbe_ops):
                           ",".join(missing_keys))
                     is_valid = False
                 else:
-                    if not op_input_info["paramType"] in param_type_valid_value:
+                    if op_input_info["paramType"] not in param_type_valid_value:
                         print("op: " + op_key + " " + op_info_key + \
                               " paramType not valid, valid key:[dynamic, "
                               "optional, required]")
@@ -274,7 +274,7 @@ def check_op_info(tbe_ops):
                           ",".join(missing_keys))
                     is_valid = False
                 else:
-                    if not op_input_info["paramType"] in param_type_valid_value:
+                    if op_input_info["paramType"] not in param_type_valid_value:
                         print("op: " + op_key + " " + op_info_key +
                               " paramType not valid, valid key:[dynamic, "
                               "optional, required]")
@@ -296,7 +296,7 @@ def write_json_file(tbe_ops_info, json_file_path):
     ----------------
     """
     json_file_real_path = os.path.realpath(json_file_path)
-    wr_flag = os.O_WRONLY | os.O_CREAT
+    wr_flag = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
     wr_mode = stat.S_IWUSR | stat.S_IRUSR
     with os.fdopen(os.open(json_file_real_path, wr_flag, wr_mode), 'w') as file_path:
         # The owner have all rights£¬group only have read rights

@@ -26,7 +26,7 @@ import logging as log
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict
 
 
 class Const:
@@ -75,8 +75,7 @@ def generate_symbol(args):
     symbol_file = args.symbol_file
     if not os.path.exists(library_file):
         raise FileExistsError(f"generate_symbol input library error, file <{library_file}> not exists.")
-    process = subprocess.Popen(("readelf", "-Ws", library_file), stdout=subprocess.PIPE)
-    output = process.communicate(timeout=180)[0].decode("utf-8")
+    output = subprocess.check_output(("readelf", "-Ws", library_file), timeout=180).decode("utf-8")
     with open(symbol_file, "w") as fd:
         fd.write(output)
 
@@ -173,15 +172,18 @@ class CompileOpStaticLib:
             if not os.path.exists(op_out_path):
                 os.makedirs(op_out_path, exist_ok=True)
             with concurrent.futures.ThreadPoolExecutor(max_workers=job_num) as executor:
+                futures = []
                 for file in compile_files:
-                    executor.submit(self.compile_link_o, op_out_path, file.resolve())
+                    futures.append(executor.submit(self.compile_link_o, op_out_path, file.resolve()))
                 for file in json_files:
-                    executor.submit(self.compile_link_o, op_out_path, file.resolve(), False)
+                    futures.append(executor.submit(self.compile_link_o, op_out_path, file.resolve(), False))
                 for file in runtime_kb_files:
-                    executor.submit(self.compile_link_o, op_out_path, file.resolve(), False)
+                    futures.append(executor.submit(self.compile_link_o, op_out_path, file.resolve(), False))
+                for future in futures:
+                    future.result()
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=job_num) as executor:
-                executor.submit(self.compile_ops_part_o, op_out_path)
+                executor.submit(self.compile_ops_part_o, op_out_path).result()
         return 0
 
 
@@ -490,7 +492,7 @@ const OP_BINARY_RES& {op_type}KernelResource() {{
             self._op_res[ops].kernel_files.extend(sorted(o_lists))
         if not self._tuning_basic_path.exists():
             return self._op_res
-        for kb_json in list(Path(self._tuning_basic_path).rglob(f"*_AiCore_*_runtime_kb.json")):
+        for kb_json in list(Path(self._tuning_basic_path).rglob("*_AiCore_*_runtime_kb.json")):
             ops = kb_json.name.split("_AiCore_")[-1].split("_runtime_kb")[0]
             self._op_res[ops].runtime_kb_files.append(kb_json)
             self._op_res[ops].runtime_kb_files.sort(key=lambda p: p.name)

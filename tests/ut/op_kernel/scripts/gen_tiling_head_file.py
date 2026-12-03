@@ -14,21 +14,15 @@ gen tiling head file for dynamic shape
 """
 
 import ctypes
-import json
 import os
-import stat
-import struct
-import math
 import sys
 import subprocess
 import re
 from pathlib import Path
 from collections import namedtuple
 import tbe
-from tbe.common.platform.platform_info import get_soc_spec
-from tbe.common.utils.op_tiling import do_op_tiling, _ASCEND_OPP_PATH_ENV, _ASCEND_OPP_PATH_DEFAULT, \
-    _BUILTIN_TILING_PATH, _CUSTOM_TILING_PATH_DEFAULT, so_arch_path2
-from tbe.tvm.error_mgr import raise_tbe_python_err, TBE_DEFAULT_PYTHON_ERROR_CODE
+from tbe.common.utils.op_tiling import _ASCEND_OPP_PATH_ENV, _ASCEND_OPP_PATH_DEFAULT, \
+    so_arch_path2
 import tbe.tikcpp.get_op_tiling as tiling_help
 
 OpInfo = namedtuple('OpInfo', ['kernel_name', 'op_type', 'inputs', 'outputs', 'attrs', 'impl_mode', 'origin_inputs',\
@@ -75,7 +69,6 @@ def get_custom_opp_pathlist():
 
 def load_lib_v2(hight_priority_path:str = None):
     opp_path = Path(os.environ.get(_ASCEND_OPP_PATH_ENV, _ASCEND_OPP_PATH_DEFAULT))
-    builtin_optiling_lib_path = opp_path.joinpath(_BUILTIN_TILING_PATH)
     libregister = ctypes.CDLL("libregister.so")
 
     builtin_optiling_lib_path2 = opp_path.joinpath(so_arch_path2)
@@ -153,7 +146,7 @@ if __name__ == "__main__":
     op_name = sys.argv[2]
     file_name = op_name + "_tiling_data.h"
     so_path = None
-    if len(sys.argv) == 4:
+    if len(sys.argv) >= 4:
         so_path = sys.argv[3]
 
     tiling_key_list = []

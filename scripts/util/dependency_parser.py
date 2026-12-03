@@ -45,6 +45,20 @@ def set_dict_value(dict_value, key, value):
     dict_value[key].append(value)
 
 
+def is_registered_operator_path(changed_file, base_path, parser):
+    changed_file = changed_file.strip()
+    if not changed_file:
+        return False
+    relative_path = os.path.relpath(changed_file, base_path)
+    parts = relative_path.split(os.sep)
+    if len(parts) < 3:
+        return False
+    category, op_name = parts[:2]
+    if op_name == 'common':
+        op_name = category + '.common'
+    return op_name in parser.all_category_ops.get(category, [])
+
+
 class OpDependenciesParser:
     def __init__(self, build_path):
         self.all_ops_dependency = {}
@@ -146,7 +160,7 @@ def main():
     subprocess.run(['cmake', 
                     '-DASCEND_COMPILE_OPS=' + op_dependencies, 
                     '-DENABLE_ASC_BUILD=' + enable_asc_build, '..'], 
-                    cwd=args.path)
+                    cwd=args.path, check=True)
 
 
 if __name__ == '__main__':

@@ -52,7 +52,6 @@ bash build.sh --help
 | --pkg           | 可选     | 生成安装包，不可与-u（UT模式）或--ophost、--opapi、--opgraph同时使用。                         |
 | --pkg-type      | 可选     | 安装包格式：run/deb/rpm/all，默认run，必须搭配--pkg；deb/rpm/all仅支持内置、非静态算子包。 |
 | --asan          | 可选     | 开启host侧ASAN（AddressSanitizer）内存检测功能。                                           |
-| --valgrind      | 可选     | 预留参数，开发者暂不需要关注。                                                           |
 | --make_clean    | 可选     | 执行基础清理操作（清理编译产物），执行后脚本退出。                                                 |
 | --make_clean_all | 可选     | 执行完全清理操作（删除所有编译相关文件），执行后脚本退出。                                   |
 | --ophost        | 可选     | 编译libophost_ras.so库，不可与--pkg、--ops同时使用。                                  |

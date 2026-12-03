@@ -25,6 +25,7 @@ SUPPORTED_LONG_OPTS=(
    "jit" "pkg" "asan" "make_clean_all" "make_clean" "no_force"
   "ophost" "opgraph" "opapi" "run_example" "example_name=" "genop=" "genop_aicpu=" "experimental" "cann_3rd_lib_path=" "oom" "onnxplugin" "tfplugin" "dump_cce"
   "module_extension=" "noaclnn" "mssanitizer" "rule_launch=" "ccache=" "pkg-type="
+  "bisheng_flags=" "kernel_template_input="
 )
 
 in_array() {
@@ -246,11 +247,9 @@ usage() {
         echo "    --onnxplugin           Build onnxplugin library"
         echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32), eg: -j8"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3], eg:-O3"
-        echo "    --debug                Build with debug mode"
         echo $dotted_line
         echo "Examples:"
         echo "    bash build.sh --onnxplugin -j16 -O3"
-        echo "    bash build.sh --onnxplugin --debug"
         return
         ;;
       tfplugin)
@@ -259,11 +258,9 @@ usage() {
         echo "    --tfplugin             Build TensorFlow plugin library"
         echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32), eg: -j8"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3], eg:-O3"
-        echo "    --debug                Build with debug mode"
         echo $dotted_line
         echo "Examples:"
         echo "    bash build.sh --tfplugin -j16 -O3"
-        echo "    bash build.sh --tfplugin --debug"
         return
         ;;
       opgraph)
@@ -272,11 +269,9 @@ usage() {
         echo "    --opgraph              Build opgraph library"
         echo "    -j[n]                  Compile thread nums, default is min(logical CPU count, 32)"
         echo "    -O[n]                  Compile optimization options, support [O0 O1 O2 O3]"
-        echo "    --debug                Build with debug mode"
         echo $dotted_line
         echo "Examples:"
         echo "    bash build.sh --opgraph -j16 -O3"
-        echo "    bash build.sh --opgraph --debug"
         return
         ;;
       opapi)
@@ -351,6 +346,8 @@ usage() {
   echo "    --make_clean make clean"
   echo "    --make_clean_all make clean and delete related file"
   echo "    --asan enable asan on the host side"
+  echo "    --bisheng_flags Specify bisheng compiler config, like: --bisheng_flags=ccec_g,oom, use ',' to separate different compiler flags"
+  echo "    --kernel_template_input Specify kernel template input arguments, like: --kernel_template_input=\"args0=args0;args1=args1\""
   echo ""
   echo "    --ops Compile specified operator, use snake name, like: --ops=add,add_lora, use ',' to separate different operator"
   echo "    --soc Compile binary with specified Ascend SoC, like: --soc=ascend910b"
@@ -462,6 +459,20 @@ check_param() {
   if [[ "${BUILD_TYPE}" == "Debug" ]]; then
     if [[ "$ENABLE_MSSANITIZER" == "TRUE" || "$ENABLE_OOM" == "TRUE" || "$ENABLE_DUMP_CCE" == "TRUE" ]]; then
       echo "[ERROR] --build-type=Debug cannot be used with --mssanitizer, --oom, --dump_cce"
+      exit 1
+    fi
+  fi
+
+  if [ -n "$BISHENG_FLAGS" ]; then
+    if [[ "$ENABLE_MSSANITIZER" == "TRUE" || "$ENABLE_OOM" == "TRUE" || "$ENABLE_DUMP_CCE" == "TRUE" ]]; then
+      echo "[ERROR] --bisheng_flags= cannot be used with --mssanitizer, --oom, --dump_cce"
+      exit 1
+    fi
+  fi
+
+  if [ -n "$KERNEL_TEMPLATE_INPUT" ]; then
+    if [[ -z "${COMPILED_OPS}" || "$COMPILED_OPS" == *","* ]]; then
+      echo "[ERROR] --kernel_template_input must be used with --ops= and can only specify a single operator"
       exit 1
     fi
   fi
@@ -642,6 +653,8 @@ checkopts() {
   ENABLE_UT_EXEC=TRUE
   ENABLE_ASAN=FALSE
   ENABLE_VALGRIND=FALSE
+  BISHENG_FLAGS=""
+  KERNEL_TEMPLATE_INPUT=""
   ENABLE_BINARY=FALSE
   ENABLE_CUSTOM=FALSE
   ENABLE_STATIC=FALSE
@@ -814,6 +827,8 @@ checkopts() {
         build-type=*)
           BUILD_TYPE=${OPTARG#*=}
           ;;
+        bisheng_flags=*) BISHENG_FLAGS=${OPTARG#*=} ;;
+        kernel_template_input=*) KERNEL_TEMPLATE_INPUT=${OPTARG#*=} ;;
         pkg-type=*)
           PACKAGE_TYPE=${OPTARG#*=}
           PACKAGE_TYPE_SET=TRUE
@@ -966,6 +981,14 @@ assemble_cmake_args() {
   CMAKE_ARGS="$CMAKE_ARGS -DENABLE_CCACHE=${ENABLE_CCACHE}"
   if [[ -n "$ENABLE_RULE_LAUNCH" ]]; then
     CMAKE_ARGS="$CMAKE_ARGS -DRULE_LAUNCH=${ENABLE_RULE_LAUNCH}"
+  fi
+  if [[ "x$BISHENG_FLAGS" != "x" ]]; then
+    CMAKE_ARGS="$CMAKE_ARGS -DBISHENG_FLAGS=${BISHENG_FLAGS}"
+  fi
+  if [[ "x$KERNEL_TEMPLATE_INPUT" != "x" ]]; then
+    CMAKE_ARGS="$CMAKE_ARGS -DKERNEL_TEMPLATE_INPUT=${KERNEL_TEMPLATE_INPUT}"
+    NO_FORCE=TRUE
+    CMAKE_ARGS="$CMAKE_ARGS -DNO_FORCE=${NO_FORCE}"
   fi
   custom_cmake_args
   if [[ "$ENABLE_ASAN" == "TRUE" ]]; then
@@ -1425,6 +1448,7 @@ build_example() {
 
   if [[ ${#files[@]} -eq 0 ]]; then
     echo "ERROR: ${OP_NAME} doesn't have ${EXAMPLE_MODE} examples."
+    return 1
   elif [[ ${failed_example} != "" || ${success_example} == "" ]]; then
     echo "Run ${EXAMPLE_MODE} example failed, op_name: ${OP_NAME}, \
 success examples: ${success_example}, failed_example: ${failed_example[@]}."
