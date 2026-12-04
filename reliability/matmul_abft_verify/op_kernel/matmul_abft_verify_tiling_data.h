@@ -98,20 +98,6 @@ struct MatmulAbftVerifyFp32TilingPolicy {
     static constexpr uint32_t UBTileShapeforBRed_N = 256;
 };
 
-struct MatmulAbftVerifyFp16TilingPolicy {
-    static constexpr uint32_t L1TileShape_N = 256;
-    static constexpr uint32_t L1TileShape_K = 256;
-    static constexpr uint32_t L0TileShape_K = 64;
-    static constexpr uint32_t L1TileShapeBE_M = 256;
-    static constexpr uint32_t L0TileShapeBE_M = 256;
-    static constexpr uint32_t L1TileShapeFirst_K = 256;
-    static constexpr uint32_t L0TileShapeFirst_K = 64;
-    static constexpr uint32_t UBTileShapeforB_M = 64;
-    static constexpr uint32_t UBTileShapeforA_M = 64;
-    static constexpr uint32_t UBTileShapeforBRed_M = 8;
-    static constexpr uint32_t UBTileShapeforBRed_N = 256;
-};
-
 struct MatmulAbftVerifyTilingData {
     MatmulAbftVerifyComputeTilingData compute;
 };

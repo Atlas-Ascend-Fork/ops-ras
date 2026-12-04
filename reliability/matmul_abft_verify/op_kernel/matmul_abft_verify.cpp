@@ -40,13 +40,8 @@ using GemmInTypeN = DTYPE_A;
 using GemmOutTypeC = float;
 using GemmOutTypeN = float;
 
-#if (ORIG_DTYPE_A == DT_FLOAT16)
-using GemvInTypeCforCE = DTYPE_A;
-using GemvInTypeNforCE = DTYPE_A;
-#else
 using GemvInTypeCforCE = float;
 using GemvInTypeNforCE = float;
-#endif
 
 using GemvInTypeCforAB = DTYPE_CHECKSUM_WEIGHT;
 using GemvInTypeNforAB = DTYPE_CHECKSUM_WEIGHT;
@@ -99,11 +94,6 @@ __global__ __aicore__ void matmul_abft_verify(
 #else
     constexpr uint64_t precisionBytes = sizeof(uint16_t);
 #endif
-#if (ORIG_DTYPE_A == DT_FLOAT16)
-    constexpr uint64_t ceBytes = sizeof(uint16_t);
-#else
-    constexpr uint64_t ceBytes = sizeof(float);
-#endif
 
     // Workspace ABI. Keep this order synchronized with host tiling and the operator document.
     uint64_t workspaceOffset = 0;
@@ -114,7 +104,7 @@ __global__ __aicore__ void matmul_abft_verify(
     GM_ADDR bMeanSquare = TakeWorkspaceTensor(userWorkspace, workspaceOffset, bStatElements, sizeof(float));
     GM_ADDR bVar = TakeWorkspaceTensor(userWorkspace, workspaceOffset, bStatElements, sizeof(float));
     GM_ADDR be = TakeWorkspaceTensor(userWorkspace, workspaceOffset, beElements, precisionBytes);
-    GM_ADDR beForAiv = TakeWorkspaceTensor(userWorkspace, workspaceOffset, beElements, ceBytes);
+    GM_ADDR beForAiv = TakeWorkspaceTensor(userWorkspace, workspaceOffset, beElements, sizeof(float));
     GM_ADDR bMaxSlice = TakeWorkspaceTensor(userWorkspace, workspaceOffset, beElements, sizeof(float));
     GM_ADDR bMinSlice = TakeWorkspaceTensor(userWorkspace, workspaceOffset, beElements, sizeof(float));
     GM_ADDR aMax = TakeWorkspaceTensor(userWorkspace, workspaceOffset, m, sizeof(float));
@@ -122,9 +112,7 @@ __global__ __aicore__ void matmul_abft_verify(
     GM_ADDR aMin = TakeWorkspaceTensor(userWorkspace, workspaceOffset, m, sizeof(float));
     GM_ADDR internalWorkspace = userWorkspace + AlignWorkspaceOffset(workspaceOffset);
 
-#if (ORIG_DTYPE_A == DT_FLOAT16)
-    using TilingPolicy = MatmulAbftVerifyFp16TilingPolicy;
-#elif (ORIG_DTYPE_A == DT_FLOAT)
+#if (ORIG_DTYPE_A == DT_FLOAT)
     using TilingPolicy = MatmulAbftVerifyFp32TilingPolicy;
 #else
     using TilingPolicy = MatmulAbftVerifyBf16TilingPolicy;
@@ -169,13 +157,13 @@ __global__ __aicore__ void matmul_abft_verify(
     using FT_L02L1_TYPE = FTSelf::Gemv::helper::FT_L02L1_TYPE;
     using FT_AIC_BE_SCHEME = FTSelf::Gemv::helper::FT_AIC_BE_SCHEME;
 
-    #if (ORIG_DTYPE_A == DT_FLOAT16 || ORIG_DTYPE_A == DT_FLOAT)
+#if (ORIG_DTYPE_A == DT_FLOAT)
         constexpr FT_AIC_BE_SCHEME BlockFTGemvAIC_BE_SCHEME = FT_AIC_BE_SCHEME::ROWCOMPLETE;
         constexpr FTSelf::Gemv::helper::FT_AIV_PIPE_FUSE_TYPE BlockFTSum_A_B = FTSelf::Gemv::helper::FT_AIV_PIPE_FUSE_TYPE::A_B_MIXED;
-    #else
+#else
         constexpr FT_AIC_BE_SCHEME BlockFTGemvAIC_BE_SCHEME = FT_AIC_BE_SCHEME::ROWCOMPLETE_BF;
         constexpr FTSelf::Gemv::helper::FT_AIV_PIPE_FUSE_TYPE BlockFTSum_A_B = FTSelf::Gemv::helper::FT_AIV_PIPE_FUSE_TYPE::A_B_MIXED_BF;
-    #endif
+#endif
 
 
     // using L1TileShapeC = GemvShape<32, 512>;
@@ -346,7 +334,7 @@ __global__ __aicore__ void matmul_abft_verify(
 
     using MatmulFTKernel = MatfulFTKernel::MatmulAsVarABonAicSplitRobustPreload<BlockConfig>;
 
-#if (ORIG_DTYPE_A == DT_FLOAT16) || (ORIG_DTYPE_A == DT_BF16) || (ORIG_DTYPE_A == DT_FLOAT)
+#if (ORIG_DTYPE_A == DT_BF16) || (ORIG_DTYPE_A == DT_FLOAT)
     if constexpr (schMode == MATMUL_ABFT_VERIFY_TPL_SCH_MODE_BF16) {
         typename MatmulFTKernel::Arguments arguments{
             FTSelf::GemmCoord{

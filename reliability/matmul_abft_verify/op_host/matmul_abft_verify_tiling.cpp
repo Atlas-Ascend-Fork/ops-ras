@@ -18,6 +18,7 @@
 #include <limits>
 
 #include "log/log.h"
+#include "matmul_abft_verify_checks.h"
 #include "tiling/platform/platform_ascendc.h"
 #include "op_host/tiling_util.h"
 #include "op_host/tiling_templates_registry.h"
@@ -59,29 +60,6 @@ uint16_t FloatToBf16Bits(float value)
 {
     const uint32_t bits = FloatBits(value);
     return static_cast<uint16_t>((bits + 0x7FFFU + ((bits >> 16U) & 1U)) >> 16U);
-}
-
-uint16_t FloatToFp16Bits(float value)
-{
-    const uint32_t bits = FloatBits(value);
-    const int32_t exponent = static_cast<int32_t>((bits >> 23U) & 0xFFU) - 127;
-    uint32_t mantissa = bits & 0x7FFFFFU;
-    if (exponent < -24) {
-        return 0;
-    }
-    if (exponent < -14) {
-        mantissa |= 0x800000U;
-        const uint32_t shift = static_cast<uint32_t>(-exponent - 1);
-        const uint32_t rounded = mantissa + ((1U << (shift - 1U)) - 1U) + ((mantissa >> shift) & 1U);
-        return static_cast<uint16_t>(rounded >> shift);
-    }
-    uint32_t halfExponent = static_cast<uint32_t>(exponent + 15);
-    mantissa += 0xFFFU + ((mantissa >> 13U) & 1U);
-    if ((mantissa & 0x800000U) != 0U) {
-        ++halfExponent;
-        mantissa = 0;
-    }
-    return static_cast<uint16_t>((halfExponent << 10U) | (mantissa >> 13U));
 }
 }
 
@@ -180,36 +158,46 @@ MatmulAbftVerifyComputeTilingData BuildComputeTiling(uint32_t m, uint32_t n, uin
 
 static ge::graphStatus MatmulAbftVerifyTilingFunc(gert::TilingContext* context)
 {
-    const gert::StorageShape* aShape = context->GetInputShape(0);
-    const gert::StorageShape* bShape = context->GetInputShape(1);
+    using namespace matmul_abft_verify;
+    const auto* aShape = context->GetInputShape(0);
+    const auto* bShape = context->GetInputShape(1);
+    const auto* cShape = context->GetInputShape(2);
+    const auto* weightShape = context->GetInputShape(3);
     OP_CHECK_NULL_WITH_CONTEXT(context, aShape);
     OP_CHECK_NULL_WITH_CONTEXT(context, bShape);
+    OP_CHECK_NULL_WITH_CONTEXT(context, cShape);
+    OP_CHECK_NULL_WITH_CONTEXT(context, weightShape);
 
-    const gert::Shape& aStorageShape = aShape->GetStorageShape();
-    const gert::Shape& bStorageShape = bShape->GetStorageShape();
-    OP_CHECK_IF(aStorageShape.GetDimNum() != 2 || bStorageShape.GetDimNum() != 2,
-        OP_LOGE(context, "MatmulAbftVerify expects rank-2 A and B"), return ge::GRAPH_FAILED);
-
-    const int64_t m = aStorageShape.GetDim(0);
-    const int64_t k = aStorageShape.GetDim(1);
-    const int64_t bK = bStorageShape.GetDim(0);
-    const int64_t n = bStorageShape.GetDim(1);
-    OP_CHECK_IF(m <= 0 || n <= 0 || k <= 0 || k != bK,
-        OP_LOGE(context, "invalid MatmulAbftVerify problem shape"), return ge::GRAPH_FAILED);
+    const auto& a = aShape->GetStorageShape();
+    const auto& b = bShape->GetStorageShape();
+    OP_CHECK_IF(!ValidInputShapes(a, b, cShape->GetStorageShape(), weightShape->GetStorageShape(), false),
+        OP_LOGE(context, "Expected A[M,K], B[K,N], C[M,N] and checksum_weight[N]"), return ge::GRAPH_FAILED);
+    const int64_t m = a.GetDim(0);
+    const int64_t k = a.GetDim(1);
+    const int64_t n = b.GetDim(1);
     OP_CHECK_IF(m > UINT32_MAX || n > UINT32_MAX || k > UINT32_MAX,
         OP_LOGE(context, "MatmulAbftVerify shape exceeds uint32 range"), return ge::GRAPH_FAILED);
 
     auto attrs = context->GetAttrs();
     OP_CHECK_NULL_WITH_CONTEXT(context, attrs);
-    uint32_t idx = 0;
-    const float* eMaxAttr = attrs->GetAttrPointer<float>(idx++);
+    const float* eMaxAttr = attrs->GetAttrPointer<float>(0);
     OP_CHECK_NULL_WITH_CONTEXT(context, eMaxAttr);
-
     const float eMax = *eMaxAttr;
-    const uint32_t splitKs = 1;
+    OP_CHECK_IF(!ValidEMax(eMax), OP_LOGE(context, "e_max must be finite and nonnegative"),
+        return ge::GRAPH_FAILED);
+
     const auto* aDesc = context->GetInputDesc(0);
+    const auto* bDesc = context->GetInputDesc(1);
+    const auto* cDesc = context->GetInputDesc(2);
+    const auto* weightDesc = context->GetInputDesc(3);
     OP_CHECK_NULL_WITH_CONTEXT(context, aDesc);
+    OP_CHECK_NULL_WITH_CONTEXT(context, bDesc);
+    OP_CHECK_NULL_WITH_CONTEXT(context, cDesc);
+    OP_CHECK_NULL_WITH_CONTEXT(context, weightDesc);
     const ge::DataType aDtype = aDesc->GetDataType();
+    OP_CHECK_IF(!ValidInputTypes(aDtype, bDesc->GetDataType(), cDesc->GetDataType(), weightDesc->GetDataType()),
+        OP_LOGE(context, "Unsupported MatmulAbftVerify input dtype combination"), return ge::GRAPH_FAILED);
+    const uint32_t splitKs = 1;
 
     auto platformInfoPtr = context->GetPlatformInfo();
     OP_CHECK_IF(platformInfoPtr == nullptr,
@@ -222,11 +210,7 @@ static ge::graphStatus MatmulAbftVerifyTilingFunc(gert::TilingContext* context)
 
     MatmulAbftVerifyTilingData* tiling = context->GetTilingData<MatmulAbftVerifyTilingData>();
     OP_CHECK_NULL_WITH_CONTEXT(context, tiling);
-    if (aDtype == ge::DT_FLOAT16) {
-        tiling->compute = BuildComputeTiling<MatmulAbftVerifyFp16TilingPolicy>(
-            static_cast<uint32_t>(m), static_cast<uint32_t>(n), static_cast<uint32_t>(k),
-            eMax, reduceCores, splitKs);
-    } else if (aDtype == ge::DT_FLOAT) {
+    if (aDtype == ge::DT_FLOAT) {
         tiling->compute = BuildComputeTiling<MatmulAbftVerifyFp32TilingPolicy>(
             static_cast<uint32_t>(m), static_cast<uint32_t>(n), static_cast<uint32_t>(k),
             eMax, reduceCores, splitKs);
@@ -236,9 +220,7 @@ static ge::graphStatus MatmulAbftVerifyTilingFunc(gert::TilingContext* context)
             eMax, reduceCores, splitKs);
     }
     const float aMeanFactor = 1.0f / static_cast<float>(k);
-    if (aDtype == ge::DT_FLOAT16) {
-        tiling->compute.aMeanFactorBits = FloatToFp16Bits(aMeanFactor);
-    } else if (aDtype == ge::DT_FLOAT) {
+    if (aDtype == ge::DT_FLOAT) {
         tiling->compute.aMeanFactorBits = FloatBits(aMeanFactor);
     } else {
         tiling->compute.aMeanFactorBits = FloatToBf16Bits(aMeanFactor);
@@ -249,7 +231,6 @@ static ge::graphStatus MatmulAbftVerifyTilingFunc(gert::TilingContext* context)
     const uint64_t bStatElements = ((splitN + 7) / 8) * 8 + 8;
     const uint64_t beElements = static_cast<uint64_t>(k) * splitN;
     const uint64_t precisionBytes = aDtype == ge::DT_FLOAT ? sizeof(float) : sizeof(uint16_t);
-    const uint64_t ceBytes = aDtype == ge::DT_FLOAT16 ? sizeof(uint16_t) : sizeof(float);
 
     uint64_t userWorkspaceBytes = 0;
     bool workspaceValid = true;
@@ -261,7 +242,7 @@ static ge::graphStatus MatmulAbftVerifyTilingFunc(gert::TilingContext* context)
         workspaceValid &= AddWorkspaceTensor(bStatElements, FLOAT_BYTES, userWorkspaceBytes);
     }
     workspaceValid &= AddWorkspaceTensor(beElements, precisionBytes, userWorkspaceBytes); // be
-    workspaceValid &= AddWorkspaceTensor(beElements, ceBytes, userWorkspaceBytes); // be_for_aiv
+    workspaceValid &= AddWorkspaceTensor(beElements, FLOAT_BYTES, userWorkspaceBytes); // be_for_aiv
     for (uint32_t i = 0; i < 2; ++i) { // b_max_slice, b_min_slice
         workspaceValid &= AddWorkspaceTensor(beElements, FLOAT_BYTES, userWorkspaceBytes);
     }

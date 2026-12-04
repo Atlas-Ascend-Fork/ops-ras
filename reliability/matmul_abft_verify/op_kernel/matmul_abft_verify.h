@@ -409,11 +409,10 @@ public:
                 params.problemGemmShape.n() - nLoopId * blockNRound : blockNRound;
             uint32_t kActual = (kLoopId == loopCountK - 1) ?
                 params.problemGemmShape.k() - kLoopId * blockKRound : blockKRound;
-            iteration.gmOffsetB = kLoopId * blockKRound * params.problemGemmShape.n() +
-                nLoopId * blockNRound;
-            iteration.gmOffsetY = (nLoopId * blockNRound / tileNRound) *
-                params.problemGemmShape.k() + kLoopId * blockKRound;
-            iteration.gmOffsetX = nLoopId * blockNRound;
+            iteration.gmOffsetX = static_cast<int64_t>(nLoopId) * blockNRound;
+            const int64_t kOffset = static_cast<int64_t>(kLoopId) * blockKRound;
+            iteration.gmOffsetB = kOffset * params.problemGemmShape.n() + iteration.gmOffsetX;
+            iteration.gmOffsetY = (iteration.gmOffsetX / tileNRound) * params.problemGemmShape.k() + kOffset;
             iteration.actualBlockShape = FTSelf::GemvCoord{kActual, nActual};
             iteration.isFirstBlock = loopId == AscendC::GetBlockIdx();
             return iteration;
@@ -600,9 +599,9 @@ MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::BE_split_op_on_AIC_BF(
         int64_t gmOffsetX;
         int64_t gmOffsetB;
         int64_t gmOffsetY;
-        int64_t gmOffsetNextX;
-        int64_t gmOffsetNextB;
-        int64_t gmOffsetNextY;
+        // Both call paths form the next-block tensor views even on the last iteration.
+        int64_t gmOffsetNextX = 0;
+        int64_t gmOffsetNextB = 0;
 
         uint32_t nActual = ((int32_t)nLoopId == (int32_t)(loopsNumN - 1)) ?
             params.problemGemmShape.n() - nLoopId * BlockNRound : BlockNRound;
@@ -613,21 +612,19 @@ MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::BE_split_op_on_AIC_BF(
 
         // params.SplitNnum
 
-        int64_t gmOffsetBRow = kLoopId * BlockKRound;
-        int64_t gmOffsetBCol = nLoopId * BlockNRound;
-        uint32_t splitNIdx = nLoopId * BlockNRound / TileNRound;
+        int64_t gmOffsetBRow = static_cast<int64_t>(kLoopId) * BlockKRound;
+        int64_t gmOffsetBCol = static_cast<int64_t>(nLoopId) * BlockNRound;
+        uint32_t splitNIdx = gmOffsetBCol / TileNRound;
         gmOffsetB = gmOffsetBRow * params.problemGemmShape.n() + gmOffsetBCol;
-        gmOffsetY = splitNIdx * params.problemGemmShape.k() + kLoopId * BlockKRound;
-        gmOffsetX = nLoopId * BlockNRound;
+        gmOffsetY = static_cast<int64_t>(splitNIdx) * params.problemGemmShape.k() + gmOffsetBRow;
+        gmOffsetX = gmOffsetBCol;
 
         FTSelf::GemvCoord actualBlockShape = FTSelf::GemvCoord{kActual, nActual};
 
         bool isFirstBlock = (loopId == AscendC::GetBlockIdx());
         //
         bool hasNextBlock = false;
-        uint32_t nLoopIdNext;
-        uint32_t kLoopIdNext;
-        FTSelf::GemvCoord nextActualBlockShape;
+        FTSelf::GemvCoord nextActualBlockShape{};
         if (loopId + AscendC::GetBlockNum() < loopsNum) {
             hasNextBlock = true;
             uint32_t loopIdNext = loopId + AscendC::GetBlockNum();
@@ -645,12 +642,10 @@ MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::BE_split_op_on_AIC_BF(
 
             nextActualBlockShape = FTSelf::GemvCoord{kActualNext, nActualNext};
 
-            int64_t gmOffsetBRowNext = kLoopIdNext * BlockKRound;
-            int64_t gmOffsetBColNext = nLoopIdNext * BlockNRound;
-            uint32_t splitNIdxNext = nLoopIdNext * BlockNRound / TileNRound;
+            int64_t gmOffsetBRowNext = static_cast<int64_t>(kLoopIdNext) * BlockKRound;
+            int64_t gmOffsetBColNext = static_cast<int64_t>(nLoopIdNext) * BlockNRound;
             gmOffsetNextB = gmOffsetBRowNext * params.problemGemmShape.n() + gmOffsetBColNext;
-            gmOffsetNextY = splitNIdxNext * params.problemGemmShape.k() + kLoopIdNext * BlockKRound;
-            gmOffsetNextX = nLoopIdNext * BlockNRound;
+            gmOffsetNextX = gmOffsetBColNext;
         }
         if constexpr (BE_SCHEME == FT_AIC_BE_SCHEME::ROWCOMPLETE_BF) {
             blockFTGemvAIC.op_with_addition_copy(
@@ -719,7 +714,7 @@ MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::ABe_spec_on_AIC(
 
     if(params.SplitKNum > 1){
         gmVY.SetGlobalBuffer((__gm__ ElementYforFT *)params.ptrWorkspace);
-        OffsetAeSliceInit = params.SplitNnum * params.problemGemmShape.m() * params.SplitKNum;
+        OffsetAeSliceInit = static_cast<int64_t>(params.SplitNnum) * params.problemGemmShape.m() * params.SplitKNum;
     }else{
         gmVY.SetGlobalBuffer((__gm__ ElementYforFT *)params.ptrAMean);
     }
@@ -734,9 +729,7 @@ MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::ABe_spec_on_AIC(
     LayoutYforFT layoutVYforFTBlock{1, params.problemGemmShape.m()};
     LayoutYforFT layoutVYforFT{1, params.problemGemmShape.m()};
 
-
-
-    int64_t base_slice_offset = params.SplitNnum * params.problemGemmShape.m();
+    int64_t base_slice_offset = static_cast<int64_t>(params.SplitNnum) * params.problemGemmShape.m();
     int64_t base_slice_offset_for_ae = params.problemGemmShape.m();
 
     for (uint32_t loopIdxTotal = AscendC::GetBlockIdx(); loopIdxTotal < coreLoopsTotal; loopIdxTotal += AscendC::GetBlockNum()) {
@@ -858,11 +851,11 @@ MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::AB_red_split_op(
             uint32_t kActual = ((int32_t)kLoopId == (int32_t)(loopsNumKforB - 1)) ?
                 params.problemGemmShape.k() - kLoopId * UBBlockKRoundforB : UBBlockKRoundforB;
 
-            int64_t gmOffsetBRow = kLoopId * UBBlockKRoundforB;
-            int64_t gmOffsetBCol = nLoopId * UBBlockNRoundforB;
-            uint32_t splitNIdx = nLoopId * UBBlockNRoundforB / UBTileNRoundforB;
+            int64_t gmOffsetBRow = static_cast<int64_t>(kLoopId) * UBBlockKRoundforB;
+            int64_t gmOffsetBCol = static_cast<int64_t>(nLoopId) * UBBlockNRoundforB;
+            uint32_t splitNIdx = gmOffsetBCol / UBTileNRoundforB;
             int64_t gmOffsetB = gmOffsetBRow * params.problemGemmShape.n() + gmOffsetBCol;
-            int64_t gmOffsetBEMax = splitNIdx * params.problemGemmShape.k() + kLoopId * UBBlockKRoundforB;
+            int64_t gmOffsetBEMax = static_cast<int64_t>(splitNIdx) * params.problemGemmShape.k() + gmOffsetBRow;
 
             FTSelf::GemvCoord actualBlockShapeforB = FTSelf::GemvCoord{kActual, nActual};
             LayoutYforB layoutBE{kActual};
@@ -979,7 +972,7 @@ typename MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::Params const &params
     uint32_t ABE_N_coord_base = 0;
     uint32_t ABE_N_size_part = ABE_N_size / 2;
 
-    int64_t OffsetAeSliceInit = params.SplitNnum * params.problemGemmShape.m() * params.SplitKNum;
+    int64_t OffsetAeSliceInit = static_cast<int64_t>(params.SplitNnum) * params.problemGemmShape.m() * params.SplitKNum;
 
     if(params.SplitKNum > 1){
         loopsNumMforABE = FTSelf::helper::CeilDiv(ABE_M_size, UBTileMRoundforABE);
@@ -1020,12 +1013,15 @@ typename MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::Params const &params
                         (ABE_M_size - loopIdM * UBTileMRoundforABE) : UBTileMRoundforABE; \
                 uint32_t nActual = ((int32_t)loopIdN == (int32_t)(loopsNumNforABE - 1)) ? \
                         (ABE_N_size_part - loopIdN * UBTileNRoundforABE) : UBTileNRoundforABE; \
-                FTSelf::MatrixCoord offsetSliceIn{loopIdM * UBTileMRoundforABE, ABE_N_coord_base + loopIdN * UBTileNRoundforABE}; \
-                FTSelf::MatrixCoord offsetABEOut{loopIdM * UBTileMRoundforABE, ABE_N_coord_base + loopIdN * UBTileNRoundforABE}; \
+                FTSelf::MatrixCoord offsetSliceIn{loopIdM * UBTileMRoundforABE, \
+                    ABE_N_coord_base + loopIdN * UBTileNRoundforABE}; \
+                FTSelf::MatrixCoord offsetABEOut{loopIdM * UBTileMRoundforABE, \
+                    ABE_N_coord_base + loopIdN * UBTileNRoundforABE}; \
                 int64_t gmOffsetInSlice = OffsetInSliceInit + layoutSliceIn.GetOffset(offsetSliceIn); \
                 int64_t gmOffsetOutABE = layoutSliceOut.GetOffset(offsetABEOut); \
-                int64_t gmOffsetInAMean = OffsetAeSliceInit + ABE_N_coord_base + loopIdN * UBTileNRoundforABE; \
-                int64_t gmOffsetOutAMean = ABE_N_coord_base + loopIdN * UBTileNRoundforABE; \
+                int64_t gmOffsetInAMean = OffsetAeSliceInit + ABE_N_coord_base + \
+                    static_cast<int64_t>(loopIdN) * UBTileNRoundforABE; \
+                int64_t gmOffsetOutAMean = ABE_N_coord_base + static_cast<int64_t>(loopIdN) * UBTileNRoundforABE; \
                 FTSelf::GemvCoord actualBlockShape = FTSelf::GemvCoord{mActual, nActual}; \
                 if(loopIdM == 0){ \
                     blockSliceRed.add_ae_op(gmSliceABE[gmOffsetInSlice], layoutSliceIn, \
@@ -1051,25 +1047,29 @@ typename MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::Params const &params
                     (Reduce_M_size - 1 - loopId * UBTileSplitM) : UBTileSplitM;
 
                 uint32_t nActual = params.problemGemmShape.k();
-                int64_t gmOffsetInBSum = loopId * UBTileSplitM * params.problemGemmShape.k();
-                int64_t gmOffsetOutBMeanAbs = loopId * UBTileSplitM;
-                int64_t gmOffsetOutBMeanSquare = loopId * UBTileSplitM;
+                int64_t gmOffsetInBSum = static_cast<int64_t>(loopId) * UBTileSplitM * params.problemGemmShape.k();
+                int64_t gmOffsetOutBMeanAbs = static_cast<int64_t>(loopId) * UBTileSplitM;
+                int64_t gmOffsetOutBMeanSquare = static_cast<int64_t>(loopId) * UBTileSplitM;
 
-                int64_t gmOffsetInBMax = OffsetInMaxInit + loopId * UBTileSplitM * params.problemGemmShape.k();
-                int64_t gmOffsetInBMin = OffsetInMaxInit + loopId * UBTileSplitM * params.problemGemmShape.k();
-                int64_t gmOffsetOutBVar = loopId * UBTileSplitM;
+                int64_t gmOffsetInBMax = OffsetInMaxInit +
+                    static_cast<int64_t>(loopId) * UBTileSplitM * params.problemGemmShape.k();
+                int64_t gmOffsetInBMin = OffsetInMaxInit +
+                    static_cast<int64_t>(loopId) * UBTileSplitM * params.problemGemmShape.k();
+                int64_t gmOffsetOutBVar = static_cast<int64_t>(loopId) * UBTileSplitM;
 
                 float n_scale_ratio = (params.n_scale_ratios[0]);
 
                 if((int32_t)loopId > (int32_t)(loopsNumforB - 1)){
                     mActual = 1;
                     n_scale_ratio = (params.n_scale_ratios[1]);
-                    gmOffsetInBSum = (Reduce_M_size - 1) * params.problemGemmShape.k();
+                    gmOffsetInBSum = static_cast<int64_t>(Reduce_M_size - 1) * params.problemGemmShape.k();
                     gmOffsetOutBMeanAbs = (Reduce_M_size - 1);
                     gmOffsetOutBMeanSquare = (Reduce_M_size - 1);
 
-                    gmOffsetInBMax = OffsetInMaxInit + (Reduce_M_size - 1) * params.problemGemmShape.k();
-                    gmOffsetInBMin = OffsetInMaxInit + (Reduce_M_size - 1) * params.problemGemmShape.k();
+                    gmOffsetInBMax = OffsetInMaxInit +
+                        static_cast<int64_t>(Reduce_M_size - 1) * params.problemGemmShape.k();
+                    gmOffsetInBMin = OffsetInMaxInit +
+                        static_cast<int64_t>(Reduce_M_size - 1) * params.problemGemmShape.k();
                     gmOffsetOutBVar = (Reduce_M_size - 1);
                 }
 
@@ -1097,20 +1097,24 @@ typename MatmulAsVarABonAicSplitRobustPreload<BlockConfig>::Params const &params
                     (Reduce_M_size - 1 - loopId * UBTileSplitM) : UBTileSplitM;
 
                 uint32_t nActual = params.problemGemmShape.k();
-                int64_t gmOffsetInBMax = OffsetInMaxInit + loopId * UBTileSplitM * params.problemGemmShape.k();
-                int64_t gmOffsetInBMin = OffsetInMaxInit + loopId * UBTileSplitM * params.problemGemmShape.k();
+                int64_t gmOffsetInBMax = OffsetInMaxInit +
+                    static_cast<int64_t>(loopId) * UBTileSplitM * params.problemGemmShape.k();
+                int64_t gmOffsetInBMin = OffsetInMaxInit +
+                    static_cast<int64_t>(loopId) * UBTileSplitM * params.problemGemmShape.k();
 
-                int64_t gmOffsetOutBVar = loopId * UBTileSplitM;
-                int64_t gmOffsetInBSum = loopId * UBTileSplitM * params.problemGemmShape.k();
+                int64_t gmOffsetOutBVar = static_cast<int64_t>(loopId) * UBTileSplitM;
+                int64_t gmOffsetInBSum = static_cast<int64_t>(loopId) * UBTileSplitM * params.problemGemmShape.k();
 
                 float n_scale_ratio = (params.n_scale_ratios[0]);
                 if((int32_t)loopId > (int32_t)(loopsNumforB - 1)){
                     mActual = 1;
                     n_scale_ratio = (params.n_scale_ratios[1]);
-                    gmOffsetInBMax = OffsetInMaxInit + (Reduce_M_size - 1) * params.problemGemmShape.k();
-                    gmOffsetInBMin = OffsetInMaxInit + (Reduce_M_size - 1) * params.problemGemmShape.k();
+                    gmOffsetInBMax = OffsetInMaxInit +
+                        static_cast<int64_t>(Reduce_M_size - 1) * params.problemGemmShape.k();
+                    gmOffsetInBMin = OffsetInMaxInit +
+                        static_cast<int64_t>(Reduce_M_size - 1) * params.problemGemmShape.k();
                     gmOffsetOutBVar = (Reduce_M_size - 1);
-                    gmOffsetInBSum = (Reduce_M_size - 1) * params.problemGemmShape.k();
+                    gmOffsetInBSum = static_cast<int64_t>(Reduce_M_size - 1) * params.problemGemmShape.k();
                 }
 
                 FTSelf::GemvCoord actualBlockShape = FTSelf::GemvCoord{mActual, nActual};

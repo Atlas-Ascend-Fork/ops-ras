@@ -79,9 +79,9 @@ void ExpectSuccessfulInfer(int64_t m, int64_t n, int64_t k, ge::DataType precisi
 }
 } // namespace
 
-TEST(MatmulAbftVerifyInfershape, infer_shape_fp16_single_n_tile)
+TEST(MatmulAbftVerifyInfershape, infer_shape_bf16_single_n_tile)
 {
-    ExpectSuccessfulInfer(64, 128, 128, ge::DT_FLOAT16);
+    ExpectSuccessfulInfer(64, 128, 128, ge::DT_BF16);
 }
 
 TEST(MatmulAbftVerifyInfershape, infer_shape_bf16_multi_n_tile)
@@ -97,13 +97,33 @@ TEST(MatmulAbftVerifyInfershape, infer_shape_fp32_large_n_tile)
 TEST(MatmulAbftVerifyInfershape, infer_shape_fails_when_k_mismatch)
 {
     const std::vector<std::vector<int64_t>> inputs = {{64, 128}, {256, 128}, {64, 128}, {128}};
-    const std::vector<ge::DataType> types(4, ge::DT_FLOAT16);
+    const std::vector<ge::DataType> types = {ge::DT_BF16, ge::DT_BF16, ge::DT_FLOAT, ge::DT_BF16};
     EXPECT_EQ(RunInferShape(inputs, types, nullptr), ge::GRAPH_FAILED);
 }
 
 TEST(MatmulAbftVerifyInfershape, infer_shape_fails_when_a_is_not_rank2)
 {
     const std::vector<std::vector<int64_t>> inputs = {{64, 16, 8}, {128, 128}, {64, 128}, {128}};
-    const std::vector<ge::DataType> types(4, ge::DT_FLOAT16);
+    const std::vector<ge::DataType> types = {ge::DT_BF16, ge::DT_BF16, ge::DT_FLOAT, ge::DT_BF16};
     EXPECT_EQ(RunInferShape(inputs, types, nullptr), ge::GRAPH_FAILED);
+}
+
+TEST(MatmulAbftVerifyInfershape, propagates_unknown_output_length)
+{
+    const std::vector<ge::DataType> types = {ge::DT_BF16, ge::DT_BF16, ge::DT_FLOAT, ge::DT_BF16};
+    std::vector<int64_t> outputDims;
+    ASSERT_EQ(RunInferShape({{-1, 128}, {128, 256}, {-1, 256}, {256}}, types, &outputDims), ge::GRAPH_SUCCESS);
+    EXPECT_EQ(outputDims, std::vector<int64_t>({-1}));
+    ASSERT_EQ(RunInferShape({{64, 128}, {128, -1}, {64, -1}, {-1}}, types, &outputDims), ge::GRAPH_SUCCESS);
+    EXPECT_EQ(outputDims, std::vector<int64_t>({-1}));
+    ASSERT_EQ(RunInferShape({{64, -1}, {128, 256}, {64, 256}, {256}}, types, &outputDims), ge::GRAPH_SUCCESS);
+    EXPECT_EQ(outputDims, std::vector<int64_t>({8}));
+}
+
+TEST(MatmulAbftVerifyInfershape, rejects_invalid_c_and_weight_shapes)
+{
+    const std::vector<ge::DataType> types = {ge::DT_BF16, ge::DT_BF16, ge::DT_FLOAT, ge::DT_BF16};
+    EXPECT_EQ(RunInferShape({{64, 128}, {128, 256}, {63, 256}, {256}}, types, nullptr), ge::GRAPH_FAILED);
+    EXPECT_EQ(RunInferShape({{64, 128}, {128, 256}, {64, 256}, {255}}, types, nullptr), ge::GRAPH_FAILED);
+    EXPECT_EQ(RunInferShape({{64, 128}, {128, 256}, {64, 256}, {1, 256}}, types, nullptr), ge::GRAPH_FAILED);
 }

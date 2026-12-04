@@ -16,10 +16,10 @@
 
 namespace ops {
 namespace {
-const std::vector<ge::DataType> kPrecisionDtype = {ge::DT_FLOAT16, ge::DT_BF16, ge::DT_FLOAT};
-const std::vector<ge::DataType> kFloatDtype = {ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_FLOAT};
-const std::vector<ge::DataType> kUint8Dtype = {ge::DT_UINT8, ge::DT_UINT8, ge::DT_UINT8};
-const std::vector<ge::Format> kNdFormat = {ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND};
+const std::vector<ge::DataType> kPrecisionDtype = {ge::DT_BF16, ge::DT_FLOAT};
+const std::vector<ge::DataType> kFloatDtype = {ge::DT_FLOAT, ge::DT_FLOAT};
+const std::vector<ge::DataType> kUint8Dtype = {ge::DT_UINT8, ge::DT_UINT8};
+const std::vector<ge::Format> kNdFormat = {ge::FORMAT_ND, ge::FORMAT_ND};
 } // namespace
 
 class MatmulAbftVerify : public OpDef {

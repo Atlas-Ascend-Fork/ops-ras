@@ -76,10 +76,10 @@ aclnnStatus aclnnMatmulAbftVerify(
 
   | Parameter | Input/Output | Description | Usage | Data Type | Format | Shape | Non-contiguous Tensor |
   |:--|:--:|:--|:--|:--|:--:|:--|:--:|
-  | `a` (`aclTensor`) | Input | Input matrix A. | Must be a 2D tensor with shape `[M, K]`. | FLOAT16, BFLOAT16, FLOAT32 | ND | `[M, K]` | No |
-  | `b` (`aclTensor`) | Input | Input matrix B. | Must be a 2D tensor with shape `[K, N]`. | FLOAT16, BFLOAT16, FLOAT32 | ND | `[K, N]` | No |
+  | `a` (`aclTensor`) | Input | Input matrix A. | Must be a 2D tensor with shape `[M, K]`. | BFLOAT16, FLOAT32 | ND | `[M, K]` | No |
+  | `b` (`aclTensor`) | Input | Input matrix B. | Must be a 2D tensor with shape `[K, N]`. | BFLOAT16, FLOAT32 | ND | `[K, N]` | No |
   | `c` (`aclTensor`) | Input | Precomputed matrix multiplication result `C = A × B`, used as the data to be verified. | Must be a 2D tensor with shape `[M, N]`. | FLOAT32 | ND | `[M, N]` | No |
-  | `checksumWeight` (`aclTensor`) | Input | Column-encoding vector corresponding to the row-checksum encoding vector $r$ (weight vector) in ABFT. | Must be a 1D tensor with shape `[N]`. | FLOAT16, BFLOAT16, FLOAT32 | ND | `[N]` | No |
+  | `checksumWeight` (`aclTensor`) | Input | Column-encoding vector corresponding to the row-checksum encoding vector $r$ (weight vector) in ABFT. | Must be a 1D tensor with shape `[N]`. | BFLOAT16, FLOAT32 | ND | `[N]` | No |
   | `eMax` (`double`) | Input | Error-threshold coefficient that controls fault-detection sensitivity. | The default value is `0.001`. The recommended value is `0.001` for BF16 inputs and `0.00002` for FP32 inputs. A smaller value increases the detection rate but may cause false positives. Increase this value if false positives occur. | - | - | - | - |
   | `compRow` (`aclTensor`) | Output | Compressed row-direction fault-detection bitstream. | Each bit represents the detection result of one row segment. A value of 1 indicates a correct result, and 0 indicates an error. | UINT8 | ND | `[ceil(M/8) * splitN]` | No |
   | `workspaceSize` (`uint64_t`) | Output | Size of the workspace that must be allocated on the Device. | - | - | - | - | - |
@@ -123,7 +123,6 @@ aclnnStatus aclnnMatmulAbftVerify(
 
   | a | b | c | checksumWeight |
   |:--:|:--:|:--:|:--:|
-  | FLOAT16 | FLOAT16 | FLOAT32 | FLOAT16 |
   | BFLOAT16 | BFLOAT16 | FLOAT32 | BFLOAT16 |
   | FLOAT32 | FLOAT32 | FLOAT32 | FLOAT32 |
 
@@ -165,14 +164,14 @@ All offsets below are relative to `W`. Let `S0 = 0`. The starting offset of each
 | 4 | b_mean_square | `W + O4` | FLOAT32 | `bStatLen` |
 | 5 | b_var | `W + O5` | FLOAT32 | `bStatLen` |
 | 6 | be | `W + O6` | Same as `a` | `beLen` |
-| 7 | be_for_aiv | `W + O7` | FLOAT16 when `a` is FLOAT16; otherwise FLOAT32 | `beLen` |
+| 7 | be_for_aiv | `W + O7` | FLOAT32 | `beLen` |
 | 8 | b_max_slice | `W + O8` | FLOAT32 | `beLen` |
 | 9 | b_min_slice | `W + O9` | FLOAT32 | `beLen` |
 | 10 | a_max | `W + O10` | FLOAT32 | `M` |
 | 11 | a_mean | `W + O11` | FLOAT32 | `M` |
 | 12 | a_min | `W + O12` | FLOAT32 | `M` |
 
-FLOAT16 and BFLOAT16 elements occupy 2 bytes, and FLOAT32 elements occupy 4 bytes. After the 13th segment, the address is aligned upwards to 32 bytes again. The remaining region is the FT internal temporary area, whose logical size is:
+BFLOAT16 elements occupy 2 bytes, and FLOAT32 elements occupy 4 bytes. After the 13th segment, the address is aligned upwards to 32 bytes again. The remaining region is the FT internal temporary area, whose logical size is:
 
 ```text
 M * (splitN + 1) * sizeof(float)

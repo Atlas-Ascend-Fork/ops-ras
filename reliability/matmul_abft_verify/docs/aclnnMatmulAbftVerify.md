@@ -108,7 +108,7 @@ aclnnStatus aclnnMatmulAbftVerify(
             <li>维度为2，shape为[M, K]。</li>
           </ul>
         </td>
-        <td>FLOAT16、BFLOAT16、FLOAT32</td>
+        <td>BFLOAT16、FLOAT32</td>
         <td>ND</td>
         <td>[M, K]</td>
         <td>-</td>
@@ -122,7 +122,7 @@ aclnnStatus aclnnMatmulAbftVerify(
             <li>维度为2，shape为[K, N]。</li>
           </ul>
         </td>
-        <td>FLOAT16、BFLOAT16、FLOAT32</td>
+        <td>BFLOAT16、FLOAT32</td>
         <td>ND</td>
         <td>[K, N]</td>
         <td>-</td>
@@ -150,7 +150,7 @@ aclnnStatus aclnnMatmulAbftVerify(
             <li>维度为1，shape为[N]。</li>
           </ul>
         </td>
-        <td>FLOAT16、BFLOAT16、FLOAT32</td>
+        <td>BFLOAT16、FLOAT32</td>
         <td>ND</td>
         <td>[N]</td>
         <td>-</td>
@@ -280,7 +280,6 @@ aclnnStatus aclnnMatmulAbftVerify(
 
   | a       | b       | c       | checksumWeight      |
   |:-------:|:-------:|:-------:|:-------:|
-  | FLOAT16 | FLOAT16 | FLOAT32 | FLOAT16 |
   | BFLOAT16| BFLOAT16| FLOAT32 | BFLOAT16|
   | FLOAT32 | FLOAT32 | FLOAT32 | FLOAT32 |
 
@@ -321,14 +320,14 @@ align32(x)  = ceil(x / 32) * 32
 | 4 | b_mean_square | `W + O4` | FLOAT32 | `bStatLen` |
 | 5 | b_var | `W + O5` | FLOAT32 | `bStatLen` |
 | 6 | be | `W + O6` | 与a相同 | `beLen` |
-| 7 | be_for_aiv | `W + O7` | a为FLOAT16时是FLOAT16，否则是FLOAT32 | `beLen` |
+| 7 | be_for_aiv | `W + O7` | FLOAT32 | `beLen` |
 | 8 | b_max_slice | `W + O8` | FLOAT32 | `beLen` |
 | 9 | b_min_slice | `W + O9` | FLOAT32 | `beLen` |
 | 10 | a_max | `W + O10` | FLOAT32 | `M` |
 | 11 | a_mean | `W + O11` | FLOAT32 | `M` |
 | 12 | a_min | `W + O12` | FLOAT32 | `M` |
 
-其中FLOAT16和BFLOAT16元素占2字节，FLOAT32元素占4字节。第13段之后再次按32字节对齐，剩余区域是FT内部临时区，其逻辑大小为：
+其中BFLOAT16元素占2字节，FLOAT32元素占4字节。第13段之后再次按32字节对齐，剩余区域是FT内部临时区，其逻辑大小为：
 
 ```text
 M * (splitN + 1) * sizeof(float)

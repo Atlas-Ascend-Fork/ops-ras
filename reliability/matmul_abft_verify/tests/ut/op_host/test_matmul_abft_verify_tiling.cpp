@@ -89,12 +89,11 @@ size_t CalcWorkspaceSize(const MatmulAbftVerifyCase& param, uint32_t splitN)
     const size_t bStatElements = ((static_cast<size_t>(splitN) + 7) / 8) * 8 + 8;
     const size_t beElements = static_cast<size_t>(param.k) * splitN;
     const size_t precisionBytes = param.precisionType == ge::DT_FLOAT ? sizeof(float) : sizeof(uint16_t);
-    const size_t ceBytes = param.precisionType == ge::DT_FLOAT16 ? sizeof(uint16_t) : sizeof(float);
     size_t bytes = 0;
     for (uint32_t i = 0; i < 3; ++i) AddTensor(rowSplitElements, sizeof(float), bytes);
     for (uint32_t i = 0; i < 3; ++i) AddTensor(bStatElements, sizeof(float), bytes);
     AddTensor(beElements, precisionBytes, bytes);
-    AddTensor(beElements, ceBytes, bytes);
+    AddTensor(beElements, sizeof(float), bytes);
     for (uint32_t i = 0; i < 2; ++i) AddTensor(beElements, sizeof(float), bytes);
     for (uint32_t i = 0; i < 3; ++i) AddTensor(param.m, sizeof(float), bytes);
     AddTensor(static_cast<size_t>(param.m) * (splitN + 1), sizeof(float), bytes);
@@ -173,9 +172,15 @@ protected:
     }
 };
 
-TEST_F(MatmulAbftVerifyTiling, tiling_fp16_small_problem)
+TEST_F(MatmulAbftVerifyTiling, tiling_rejects_fp16)
 {
-    ExpectTilingFields({64, 128, 128, ge::DT_FLOAT16, 0.001f});
+    const MatmulAbftVerifyCase param = {64, 128, 128, ge::DT_FLOAT16, 0.001f};
+    auto inputs = MakeInputDescs(param);
+    auto outputs = MakeOutputDescs(param);
+    auto attrs = MakeAttrs(param.eMax);
+    MatmulAbftVerifyCompileInfo compileInfo = {};
+    gert::TilingContextPara contextPara("MatmulAbftVerify", inputs, outputs, attrs, &compileInfo);
+    ExecuteTestCase(contextPara, ge::GRAPH_FAILED);
 }
 
 TEST_F(MatmulAbftVerifyTiling, tiling_bf16_non_aligned_n)
@@ -190,7 +195,7 @@ TEST_F(MatmulAbftVerifyTiling, tiling_fp32_large_n)
 
 TEST_F(MatmulAbftVerifyTiling, tiling_fails_when_k_mismatch)
 {
-    MatmulAbftVerifyCase param = {64, 128, 128, ge::DT_FLOAT16, 0.001f};
+    MatmulAbftVerifyCase param = {64, 128, 128, ge::DT_BF16, 0.001f};
     auto inputs = MakeInputDescs(param);
     auto outputs = MakeOutputDescs(param);
     auto attrs = MakeAttrs(param.eMax);

@@ -23,12 +23,12 @@ constexpr double kEMax = 0.001;
 
 TensorDesc ADesc()
 {
-    return TensorDesc({kM, kK}, ACL_FLOAT16, ACL_FORMAT_ND);
+    return TensorDesc({kM, kK}, ACL_BF16, ACL_FORMAT_ND);
 }
 
 TensorDesc BDesc()
 {
-    return TensorDesc({kK, kN}, ACL_FLOAT16, ACL_FORMAT_ND);
+    return TensorDesc({kK, kN}, ACL_BF16, ACL_FORMAT_ND);
 }
 
 TensorDesc CDesc()
@@ -38,7 +38,7 @@ TensorDesc CDesc()
 
 TensorDesc ChecksumWeightDesc()
 {
-    return TensorDesc({kN}, ACL_FLOAT16, ACL_FORMAT_ND);
+    return TensorDesc({kN}, ACL_BF16, ACL_FORMAT_ND);
 }
 
 TensorDesc OutputDesc()
@@ -90,4 +90,24 @@ TEST(MatmulAbftVerifyOpApi, rejects_null_output)
                         OUTPUT(static_cast<aclTensor *>(nullptr)));
     uint64_t workspaceSize = 0;
     EXPECT_EQ(ut.TestGetWorkspaceSize(&workspaceSize), ACLNN_ERR_PARAM_NULLPTR);
+}
+
+TEST(MatmulAbftVerifyOpApi, rejects_invalid_input_contract)
+{
+    const TensorDesc wrongB({kK, kN}, ACL_FLOAT, ACL_FORMAT_ND);
+    const TensorDesc wrongCType({kM, kN}, ACL_BF16, ACL_FORMAT_ND);
+    const TensorDesc wrongCShape({kM, kN - 1}, ACL_FLOAT, ACL_FORMAT_ND);
+    const TensorDesc wrongWeightType({kN}, ACL_FLOAT, ACL_FORMAT_ND);
+    const TensorDesc wrongWeightShape({kN - 1}, ACL_BF16, ACL_FORMAT_ND);
+    const auto expectInvalid = [](TensorDesc b, TensorDesc c, TensorDesc weight, double eMax) {
+        auto ut = OP_API_UT(aclnnMatmulAbftVerify, INPUT(ADesc(), b, c, weight, eMax), OUTPUT(OutputDesc()));
+        uint64_t workspaceSize = 0;
+        EXPECT_EQ(ut.TestGetWorkspaceSize(&workspaceSize), ACLNN_ERR_PARAM_INVALID);
+    };
+    expectInvalid(wrongB, CDesc(), ChecksumWeightDesc(), kEMax);
+    expectInvalid(BDesc(), wrongCType, ChecksumWeightDesc(), kEMax);
+    expectInvalid(BDesc(), wrongCShape, ChecksumWeightDesc(), kEMax);
+    expectInvalid(BDesc(), CDesc(), wrongWeightType, kEMax);
+    expectInvalid(BDesc(), CDesc(), wrongWeightShape, kEMax);
+    expectInvalid(BDesc(), CDesc(), ChecksumWeightDesc(), -kEMax);
 }
