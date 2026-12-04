@@ -114,8 +114,11 @@ function(gen_aclnn_with_opdef)
   if(ENABLE_PACKAGE AND NOT NO_ACLNN)
     install(FILES ${opbuild_out_headers} DESTINATION ${ACLNN_INC_INSTALL_DIR} OPTIONAL)
     install(FILES ${aclnn_master_header} DESTINATION ${ACLNN_INC_INSTALL_DIR} OPTIONAL)
-    install(FILES ${opbuild_out_headers} DESTINATION ${ACLNN_OP_INC_INSTALL_DIR} OPTIONAL)
-    install(FILES ${aclnn_master_header} DESTINATION ${ACLNN_OP_INC_INSTALL_DIR} OPTIONAL)
+    if(ENABLE_CUSTOM)
+      # 自定义包保留 op_api/include/aclnnop 布局；内置包不再安装已废弃的 aclnnop/level2 兼容目录
+      install(FILES ${opbuild_out_headers} DESTINATION ${ACLNN_OP_INC_INSTALL_DIR} OPTIONAL)
+      install(FILES ${aclnn_master_header} DESTINATION ${ACLNN_OP_INC_INSTALL_DIR} OPTIONAL)
+    endif()
     if(ENABLE_STATIC)
       # 将头文件安装到静态库目录
       install(FILES ${opbuild_out_headers} DESTINATION ${CMAKE_BINARY_DIR}/static_library_files/include OPTIONAL)

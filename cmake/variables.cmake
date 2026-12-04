@@ -80,7 +80,6 @@ else()
   # built-in package install path
   set(CMAKE_INSTALL_DEFAULT_COMPONENT_NAME ops-ras)
   set(ACLNN_INC_INSTALL_DIR           ${CMAKE_SYSTEM_PROCESSOR}-linux/include/aclnnop)
-  set(ACLNN_OP_INC_INSTALL_DIR        ${CMAKE_SYSTEM_PROCESSOR}-linux/include/aclnnop/level2)
   set(ACLNN_LIB_INSTALL_DIR           ${CMAKE_SYSTEM_PROCESSOR}-linux/lib64)
   set(OPS_INFO_INSTALL_DIR            opp/built-in/op_impl/ai_core/tbe/config)
   set(IMPL_INSTALL_DIR                opp/built-in/op_impl/ai_core/tbe/impl/ops_ras/ascendc)
