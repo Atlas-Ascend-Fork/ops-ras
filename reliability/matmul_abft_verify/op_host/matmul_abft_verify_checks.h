@@ -18,6 +18,8 @@
 
 namespace matmul_abft_verify {
 constexpr int64_t UNKNOWN_DIM = -1;
+constexpr int64_t COMP_PACK = 8;   // rows of C packed into one comp_row element
+constexpr int64_t L1_TILE_N = 256; // columns of C covered by one comp_row element
 
 template <typename DataType>
 bool ValidInputTypes(DataType a, DataType b, DataType c, DataType weight)
@@ -53,6 +55,23 @@ bool ValidInputShapes(const Shape& a, const Shape& b, const Shape& c, const Shap
     return DimsMatch(k, b.GetDim(0), dynamic) && DimsMatch(m, c.GetDim(0), dynamic) &&
            DimsMatch(n, c.GetDim(1), dynamic) && DimsMatch(n, weight.GetDim(0), dynamic) &&
            DimsMatch(c.GetDim(1), weight.GetDim(0), dynamic);
+}
+
+// Length of the comp_row bitstream: ceil(M / COMP_PACK) * ceil(N / L1_TILE_N).
+// An unknown M or N yields an unknown length. Returns false when the length does not fit in int64_t.
+inline bool CompRowLength(int64_t m, int64_t n, int64_t& length)
+{
+    if (m == UNKNOWN_DIM || n == UNKNOWN_DIM) {
+        length = UNKNOWN_DIM;
+        return true;
+    }
+    const int64_t rows = m / COMP_PACK + (m % COMP_PACK != 0);
+    const int64_t tiles = n / L1_TILE_N + (n % L1_TILE_N != 0);
+    if (tiles <= 0 || rows > std::numeric_limits<int64_t>::max() / tiles) {
+        return false;
+    }
+    length = rows * tiles;
+    return true;
 }
 } // namespace matmul_abft_verify
 

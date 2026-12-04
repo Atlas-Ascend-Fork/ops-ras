@@ -10,7 +10,10 @@
 
 #include "aclnn_matmul_abft_verify.h"
 
-#include "aclnnInner_matmul_abft_verify.h"
+#include "aclnn_kernels/cast.h"
+#include "aclnn_kernels/contiguous.h"
+#include "matmul_abft_verify_l0.h"
+#include "opdev/op_dfx.h"
 #include "opdev/op_executor.h"
 #include "opdev/op_log.h"
 #include "../matmul_abft_verify_checks.h"
@@ -37,11 +40,36 @@ aclnnStatus aclnnMatmulAbftVerifyGetWorkspaceSize(
         OP_LOGE(ACLNN_ERR_PARAM_INVALID, "eMax must be finite, nonnegative and within the FLOAT32 range");
         return ACLNN_ERR_PARAM_INVALID;
     }
-    return aclnnInnerMatmulAbftVerifyGetWorkspaceSize(a, b, c, checksumWeight, eMax, compRow, workspaceSize, executor);
+
+    auto uniqueExecutor = CREATE_EXECUTOR();
+    CHECK_RET(uniqueExecutor.get() != nullptr, ACLNN_ERR_INNER_CREATE_EXECUTOR);
+
+    auto aContiguous = l0op::Contiguous(a, uniqueExecutor.get());
+    CHECK_RET(aContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+    auto bContiguous = l0op::Contiguous(b, uniqueExecutor.get());
+    CHECK_RET(bContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+    auto cContiguous = l0op::Contiguous(c, uniqueExecutor.get());
+    CHECK_RET(cContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+    auto weightContiguous = l0op::Contiguous(checksumWeight, uniqueExecutor.get());
+    CHECK_RET(weightContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+
+    auto compRowOut = l0op::MatmulAbftVerify(
+        aContiguous, bContiguous, cContiguous, weightContiguous, static_cast<float>(eMax), uniqueExecutor.get());
+    CHECK_RET(compRowOut != nullptr, ACLNN_ERR_INNER_NULLPTR);
+
+    auto castCompRow = l0op::Cast(compRowOut, compRow->GetDataType(), uniqueExecutor.get());
+    CHECK_RET(castCompRow != nullptr, ACLNN_ERR_INNER_NULLPTR);
+    auto viewCopyCompRow = l0op::ViewCopy(castCompRow, compRow, uniqueExecutor.get());
+    CHECK_RET(viewCopyCompRow != nullptr, ACLNN_ERR_INNER_NULLPTR);
+
+    *workspaceSize = uniqueExecutor->GetWorkspaceSize();
+    uniqueExecutor.ReleaseTo(executor);
+    return ACLNN_SUCCESS;
 }
 
 aclnnStatus aclnnMatmulAbftVerify(
     void* workspace, uint64_t workspaceSize, aclOpExecutor* executor, aclrtStream stream)
 {
-    return aclnnInnerMatmulAbftVerify(workspace, workspaceSize, executor, stream);
+    L2_DFX_PHASE_2(aclnnMatmulAbftVerify);
+    return CommonOpExecutorRun(workspace, workspaceSize, executor, stream);
 }

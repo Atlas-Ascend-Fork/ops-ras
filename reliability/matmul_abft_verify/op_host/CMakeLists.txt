@@ -9,13 +9,15 @@
 # ----------------------------------------------------------------------------
 
 
-# Generate the internal ACLNN implementation used by the validating public API.
+# MatmulAbftVerify exposes hand-written ACLNN APIs, so no generated header is involved.
 set(ENABLE_GEN_ACLNN ON CACHE BOOL "Generate ACLNN APIs from operator definitions" FORCE)
 
-# Remove the old public stubs from build directories created before the API split.
+# Remove the ACLNN stubs that earlier build directories generated for this operator.
 file(REMOVE
   ${ASCEND_AUTOGEN_PATH}/aclnn_matmul_abft_verify.cpp
   ${ASCEND_AUTOGEN_PATH}/aclnn_matmul_abft_verify.h
+  ${ASCEND_AUTOGEN_PATH}/inner/aclnnInner_matmul_abft_verify.cpp
+  ${ASCEND_AUTOGEN_PATH}/inner/aclnnInner_matmul_abft_verify.h
 )
 
 add_modules_sources(
@@ -23,7 +25,5 @@ add_modules_sources(
   MODE PRIVATE
   DIR ${CMAKE_CURRENT_SOURCE_DIR}
   OPTYPE matmul_abft_verify
-  ACLNNTYPE aclnn_inner
+  ACLNNTYPE aclnn_exclude
 )
-
-target_include_directories(${OPHOST_NAME}_opapi_obj PRIVATE ${ASCEND_AUTOGEN_PATH}/inner)

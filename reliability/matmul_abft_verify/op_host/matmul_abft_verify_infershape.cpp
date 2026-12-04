@@ -17,11 +17,6 @@
 #include "matmul_abft_verify_checks.h"
 
 namespace ops {
-namespace {
-constexpr int64_t L1_TILE_N = 256;
-constexpr int64_t COMP_PACK = 8;
-
-} // namespace
 
 static ge::graphStatus InferShapeMatmulAbftVerify(gert::InferShapeContext* context)
 {
@@ -43,13 +38,8 @@ static ge::graphStatus InferShapeMatmulAbftVerify(gert::InferShapeContext* conte
     const int64_t m = a->GetDim(0);
     const int64_t n = b->GetDim(1);
     int64_t length = UNKNOWN_DIM;
-    if (m != UNKNOWN_DIM && n != UNKNOWN_DIM) {
-        const int64_t rows = m / COMP_PACK + (m % COMP_PACK != 0);
-        const int64_t tiles = n / L1_TILE_N + (n % L1_TILE_N != 0);
-        OP_CHECK_IF(rows > std::numeric_limits<int64_t>::max() / tiles,
-            OP_LOGE(context->GetNodeName(), "comp_row length exceeds int64 range"), return ge::GRAPH_FAILED);
-        length = rows * tiles;
-    }
+    OP_CHECK_IF(!CompRowLength(m, n, length),
+        OP_LOGE(context->GetNodeName(), "comp_row length exceeds int64 range"), return ge::GRAPH_FAILED);
     output->SetDimNum(1);
     output->SetDim(0, length);
     return ge::GRAPH_SUCCESS;

@@ -92,6 +92,14 @@ TEST(MatmulAbftVerifyOpApi, rejects_null_output)
     EXPECT_EQ(ut.TestGetWorkspaceSize(&workspaceSize), ACLNN_ERR_PARAM_NULLPTR);
 }
 
+TEST(MatmulAbftVerifyOpApi, accepts_valid_input)
+{
+    auto ut = OP_API_UT(aclnnMatmulAbftVerify, INPUT(ADesc(), BDesc(), CDesc(), ChecksumWeightDesc(), kEMax),
+                        OUTPUT(OutputDesc()));
+    uint64_t workspaceSize = 0;
+    EXPECT_EQ(ut.TestGetWorkspaceSize(&workspaceSize), ACLNN_SUCCESS);
+}
+
 TEST(MatmulAbftVerifyOpApi, rejects_invalid_input_contract)
 {
     const TensorDesc wrongB({kK, kN}, ACL_FLOAT, ACL_FORMAT_ND);
