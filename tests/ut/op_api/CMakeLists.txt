@@ -46,6 +46,9 @@ if(UT_TEST_ALL OR OP_API_UT)
           LOG_CPP
           )
   target_compile_options(${OP_API_UT_EXE} PUBLIC -fPIE -fno-access-control)
+  # Export the executable's symbols so that the opdev stubs it carries are visible to the
+  # libraries under test, both for direct calls and for dlsym(RTLD_DEFAULT, ...) lookups.
+  target_link_options(${OP_API_UT_EXE} PRIVATE -rdynamic)
   target_include_directories(${OP_API_UT_EXE} PRIVATE
           ${OP_API_UT_COMMON_INC}
           ${HI_PYTHON_INC}

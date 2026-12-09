@@ -119,3 +119,19 @@ TEST(MatmulAbftVerifyOpApi, rejects_invalid_input_contract)
     expectInvalid(BDesc(), CDesc(), wrongWeightShape, kEMax);
     expectInvalid(BDesc(), CDesc(), ChecksumWeightDesc(), -kEMax);
 }
+
+TEST(MatmulAbftVerifyOpApi, rejects_mismatched_output)
+{
+    const TensorDesc wrongSize({kCompRowElements + 1}, ACL_UINT8, ACL_FORMAT_ND);
+    const TensorDesc wrongType({kCompRowElements}, ACL_INT8, ACL_FORMAT_ND);
+    const TensorDesc wrongDim({kCompRowElements, 1}, ACL_UINT8, ACL_FORMAT_ND);
+    const auto expectInvalid = [](TensorDesc output) {
+        auto ut = OP_API_UT(aclnnMatmulAbftVerify, INPUT(ADesc(), BDesc(), CDesc(), ChecksumWeightDesc(), kEMax),
+                            OUTPUT(output));
+        uint64_t workspaceSize = 0;
+        EXPECT_EQ(ut.TestGetWorkspaceSize(&workspaceSize), ACLNN_ERR_PARAM_INVALID);
+    };
+    expectInvalid(wrongSize);
+    expectInvalid(wrongType);
+    expectInvalid(wrongDim);
+}

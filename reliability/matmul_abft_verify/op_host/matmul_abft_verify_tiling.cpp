@@ -26,6 +26,11 @@
 #include "../op_kernel/matmul_abft_verify_tiling_key.h"
 
 namespace optiling {
+
+// Compile-time info filled during the TilingParse phase. The platform data needed by this
+// operator is read directly from the TilingContext, so nothing has to be cached here.
+struct MatmulAbftVerifyCompileInfo {};
+
 namespace {
 constexpr size_t SYSTEM_WORKSPACE_SIZE = 16UL * 1024UL * 1024UL;
 constexpr uint64_t WORKSPACE_ALIGNMENT = 32;
@@ -199,11 +204,21 @@ static ge::graphStatus MatmulAbftVerifyTilingFunc(gert::TilingContext* context)
         OP_LOGE(context, "Unsupported MatmulAbftVerify input dtype combination"), return ge::GRAPH_FAILED);
     const uint32_t splitKs = 1;
 
+    // The AIC core count is not always carried by the platform info of the tiling context: on
+    // some runtime paths (e.g. the NNOP path on Ascend910B) it stays 0 there. Fall back to the
+    // process-wide platform info so the tiling does not fail with "invalid AIC core count".
+    uint32_t aicNum = 0;
     auto platformInfoPtr = context->GetPlatformInfo();
-    OP_CHECK_IF(platformInfoPtr == nullptr,
-        OP_LOGE(context, "platformInfoPtr is null"), return ge::GRAPH_FAILED);
-    auto ascendcPlatform = platform_ascendc::PlatformAscendC(platformInfoPtr);
-    const uint32_t aicNum = ascendcPlatform.GetCoreNumAic();
+    if (platformInfoPtr != nullptr) {
+        platform_ascendc::PlatformAscendC ascendcPlatform(platformInfoPtr);
+        aicNum = ascendcPlatform.GetCoreNumAic();
+    }
+    if (aicNum == 0) {
+        auto defaultPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
+        if (defaultPlatform != nullptr) {
+            aicNum = defaultPlatform->GetCoreNumAic();
+        }
+    }
     OP_CHECK_IF(aicNum == 0,
         OP_LOGE(context, "invalid AIC core count"), return ge::GRAPH_FAILED);
     const uint32_t reduceCores = std::min(aicNum, 8U);
@@ -265,5 +280,16 @@ static ge::graphStatus MatmulAbftVerifyTilingFunc(gert::TilingContext* context)
     return ge::GRAPH_SUCCESS;
 }
 
-IMPL_OP_OPTILING(MatmulAbftVerify).Tiling(MatmulAbftVerifyTilingFunc);
+// Tiling parse entry. The aclnn path does not call it, so an empty implementation is enough.
+// It must still be registered for graph mode: without it the runtime falls back to
+// AutoTilingParser, which fails on an empty compileInfo because it misses the _pattern key.
+static ge::graphStatus TilingParseForMatmulAbftVerify([[maybe_unused]] gert::TilingParseContext* context)
+{
+    return ge::GRAPH_SUCCESS;
+}
+
+// Tiling registration entry.
+IMPL_OP_OPTILING(MatmulAbftVerify)
+    .Tiling(MatmulAbftVerifyTilingFunc)
+    .TilingParse<MatmulAbftVerifyCompileInfo>(TilingParseForMatmulAbftVerify);
 } // namespace optiling

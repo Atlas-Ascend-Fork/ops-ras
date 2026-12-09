@@ -9,15 +9,15 @@
 # ----------------------------------------------------------------------------
 
 
-# MatmulAbftVerify exposes hand-written ACLNN APIs, so no generated header is involved.
+# MatmulAbftVerify exposes a hand-written public ACLNN API that validates its inputs and then
+# delegates to the opbuild-generated inner implementation. The inner function is resolved at
+# runtime, so the public API does not depend on the generated inner header at compile time.
 set(ENABLE_GEN_ACLNN ON CACHE BOOL "Generate ACLNN APIs from operator definitions" FORCE)
 
-# Remove the ACLNN stubs that earlier build directories generated for this operator.
+# Remove the public stubs that earlier build directories generated for this operator.
 file(REMOVE
   ${ASCEND_AUTOGEN_PATH}/aclnn_matmul_abft_verify.cpp
   ${ASCEND_AUTOGEN_PATH}/aclnn_matmul_abft_verify.h
-  ${ASCEND_AUTOGEN_PATH}/inner/aclnnInner_matmul_abft_verify.cpp
-  ${ASCEND_AUTOGEN_PATH}/inner/aclnnInner_matmul_abft_verify.h
 )
 
 add_modules_sources(
@@ -25,5 +25,12 @@ add_modules_sources(
   MODE PRIVATE
   DIR ${CMAKE_CURRENT_SOURCE_DIR}
   OPTYPE matmul_abft_verify
-  ACLNNTYPE aclnn_exclude
+  ACLNNTYPE aclnn_inner
 )
+
+# Put the generated inner header on the include path so that the public API can check its
+# hand-written prototypes against the generated declarations with __has_include and
+# static_assert. This is not a hard dependency: in builds that do not run opbuild the header is
+# absent, __has_include is false and the public API falls back to resolving the symbols at
+# run time.
+target_include_directories(${OPHOST_NAME}_opapi_obj PRIVATE ${ASCEND_AUTOGEN_PATH}/inner)
