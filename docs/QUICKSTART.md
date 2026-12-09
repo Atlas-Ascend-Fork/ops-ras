@@ -20,7 +20,7 @@
 
 本阶段目的是**快速体验项目标准流程**，验证环境能否成功进行算子源码编译、打包、安装和运行。
 
-> 本指南以单算子编译过程为例，也支持编译整个算子库算子、离线编译等多种场景，更多编译参数说明请参见[《build参数说明》](zh/install/build.md)，编译过程中的常见问题均可参考[《源码构建指南》](zh/install/compile.md)。
+> 本指南以单算子编译过程为例，也支持编译整个算子库算子、离线编译等多种场景，更多编译参数说明请参见《[build参数说明](zh/install/build.md)》，编译过程中的常见问题均可参考《[源码构建指南](zh/install/compile.md)》。
 
 ### 进入项目源码
 
@@ -191,7 +191,7 @@ __aicore__ inline void AddExample<T>::Compute(int32_t progress)
 
 - **printf**
 
-  该接口支持打印Scalar类型数据，如整数、字符型、布尔型等，详细介绍请参见[《Ascend C API》](https://hiascend.com/document/redirect/CannCommunityAscendCApi)中“算子调测API > printf”。
+  该接口支持打印Scalar类型数据，如整数、字符型、布尔型等，详细介绍请参见《[Ascend C API](https://hiascend.com/document/redirect/CannCommunityAscendCApi)》中“算子调测API > printf”。
 
   在`Init()`函数中、Tiling参数初始化之后（`pipe.InitBuffer`之前）添加打印语句，示例如下：
 
@@ -207,7 +207,7 @@ __aicore__ inline void AddExample<T>::Compute(int32_t progress)
 
 - **DumpTensor**
 
-  该接口支持Dump指定Tensor的内容，同时支持打印自定义附加信息，比如当前行号等，详细介绍请参见[《Ascend C API》](https://hiascend.com/document/redirect/CannCommunityAscendCApi)中“算子调测API > DumpTensor”。
+  该接口支持Dump指定Tensor的内容，同时支持打印自定义附加信息，比如当前行号等，详细介绍请参见《[Ascend C API](https://hiascend.com/document/redirect/CannCommunityAscendCApi)》中“算子调测API > DumpTensor”。
 
   ```c++
   AscendC::LocalTensor<T> zLocal = outputQueueZ.DeQue<T>();

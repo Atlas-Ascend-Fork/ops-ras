@@ -109,9 +109,9 @@
 
 > 说明：Ascend 950PR&950DT系列产品暂不支持使用静态库。
 >
-> 说明：ops-ras 静态库依赖 ops-legacy 静态库和 ops-math 静态库。请先准备上述静态库，解压后将各自的 `lib64`、`include` 目录统一汇总到 `${static_lib_path}` 目录。
+> 说明：ops-ras静态库依赖ops-legacy静态库和ops-math 静态库。请先准备上述静态库，解压后将各自的 `lib64`、`include` 目录统一汇总到 `${static_lib_path}` 目录。
 >
-> 说明：ops-legacy 静态库 `cann-${soc_name}-ops-legacy-static_${cann_version}_linux-${arch}.tar.gz` 可从 [下载链接](https://ascend.devcloud.huaweicloud.com/artifactory/cann-run-release/software/master) 获取；ops-ras 与 ops-math 静态库通过各自源码编译生成。
+> 说明：ops-legacy静态库 `cann-${soc_name}-ops-legacy-static_${cann_version}_linux-${arch}.tar.gz` 可从 [下载链接](https://ascend.devcloud.huaweicloud.com/artifactory/cann-run-release/software/master) 获取；ops-ras与ops-math 静态库通过各自源码编译生成。
 
 1. **编译ops-ras静态库**
 
@@ -163,7 +163,7 @@
 
    \$\{file\}表示aclnn测试代码源文件；\$\{static\_lib\_path\}表示静态库解压路径；\$\{ASCEND\_HOME\_PATH\}已通过环境变量配置，表示CANN toolkit包安装路径，一般为\$\{install\_path\}/cann；\$\{exec\_name\}表示最终可执行文件的名字。
 
-   其中lcann\_ras\_static、lcann\_math\_static、lcann\_legacy\_static 来自统一静态库路径 ${static_lib_path}；lgraph、lmetadef 等底层库文件可从 CANN toolkit 包获取。
+   其中lcann\_ras\_static、lcann\_math\_static、lcann\_legacy\_static来自统一静态库路径 ${static_lib_path}；lgraph、lmetadef等底层库文件可从CANN toolkit包获取。
 
 ## 本地验证
 

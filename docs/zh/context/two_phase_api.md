@@ -2,7 +2,7 @@
 
 基于单算子API执行方式调用算子API时，通常分为“两段式”，样式形如：
 
-```Cpp
+```cpp
 aclnnStatus aclxxXxxGetWorkspaceSize(const aclTensor *src, ..., aclTensor *out, ..., uint64_t *workspaceSize, aclOpExecutor **executor);
 aclnnStatus aclxxXxx(void *workspace, uint64_t workspaceSize, aclOpExecutor *executor, aclrtStream stream);
 ```

@@ -2,7 +2,7 @@
 
 > 说明：
 >
-> 1. 算子开发过程中涉及的基本概念、AI CPU接口等，详细介绍请参考[《TBE&AI CPU算子开发》](https://hiascend.com/document/redirect/CannCommunityOpdevWizard)。
+> 1. 算子开发过程中涉及的基本概念、AI CPU接口等，详细介绍请参考《[TBE&AI CPU算子开发](https://hiascend.com/document/redirect/CannCommunityOpdevWizard)》。
 > 2. AI CPU算子是使用C++语言开发，运行在AI CPU硬件单元的算子。
 
 开发指南以`AddExample`算子开发为例，介绍新算子开发流程以及涉及的交付件，完整样例代码请访问项目`examples`目录。
@@ -126,7 +126,7 @@ Compute函数实现与AI CPU算子注册
 
 如需查看详细实现，请参考[add_example_aicpu.cpp](../../../examples/add_example_aicpu/op_kernel_aicpu/add_example_aicpu.cpp)。
 
-```C++
+```c++
 // 2、Compute函数实现
 #include "add_example_aicpu.h"
 

@@ -21,7 +21,7 @@
 
 注意：如需调用本项目其他算子，可访问对应算子`examples`目录下的test\_aclnn\_\$\{op\_name\}.cpp，\$\{op\_name\}表示算子名。
 
-```Cpp
+```cpp
 int main()
 {
     // 1. 调用acl进行device/stream初始化

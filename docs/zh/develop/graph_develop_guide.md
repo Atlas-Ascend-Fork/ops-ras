@@ -24,7 +24,7 @@ InferShape函数的作用是根据输入的shape推导输出的shape。
 
 示例如下，`AddExample`算子完整代码请参考`examples/add_example/op_host`下[add_example_infershape.cpp](../../../examples/add_example/op_host/add_example_infershape.cpp)。
 
-```C++
+```c++
 // AddExample算子逻辑是两个数相加，因此输出shape与输入shape一致
 static ge::graphStatus InferShapeAddExample(gert::InferShapeContext* context)
 {
@@ -52,7 +52,7 @@ IMPL_OP_INFERSHAPE(AddExample).InferShape(InferShapeAddExample);
 
 InferDataType函数的作用是根据输入的DataType推导输出的DataType，示例如下：
 
-```C++
+```c++
 // AddExample算子逻辑是两个数相加，因此输出dataType与输入dataType一致
 static ge::graphStatus InferDataTypeAddExample(gert::InferDataTypeContext* context)
 {
