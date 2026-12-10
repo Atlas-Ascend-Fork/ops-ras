@@ -34,7 +34,7 @@
 每个算子分为两段式接口，必须先调用“aclnnCryptoGetWorkspaceSize”接口获取计算所需workspace大小以及包含了算子计算流程的执行器，再调用“aclnnCrypto”接口执行计算。
 
 ```c++
-aclnnStatus aclnnCryptoAicpuGetWorkspaceSize(
+aclnnStatus aclnnCryptoGetWorkspaceSize(
   const aclTensor      *key,
   const aclTensor      *inputText,
   aclTensor            *outputText,
@@ -48,7 +48,7 @@ aclnnStatus aclnnCryptoAicpuGetWorkspaceSize(
 ```
 
 ```c++
-aclnnStatus aclnnCryptoAicpu(
+aclnnStatus aclnnCrypto(
   void          *workspace,
   uint64_t       workspaceSize,
   aclOpExecutor *executor,

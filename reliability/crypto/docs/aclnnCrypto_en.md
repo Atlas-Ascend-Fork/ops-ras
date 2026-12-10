@@ -34,7 +34,7 @@
 Each operator uses a two-phase API. Call the "aclnnCryptoGetWorkspaceSize" API to obtain the required workspace size and the executor that contains the operator computation flow, and then call the "aclnnCrypto" API to execute the computation.
 
 ```c++
-aclnnStatus aclnnCryptoAicpuGetWorkspaceSize(
+aclnnStatus aclnnCryptoGetWorkspaceSize(
   const aclTensor      *key,
   const aclTensor      *inputText,
   aclTensor            *outputText,
@@ -48,7 +48,7 @@ aclnnStatus aclnnCryptoAicpuGetWorkspaceSize(
 ```
 
 ```c++
-aclnnStatus aclnnCryptoAicpu(
+aclnnStatus aclnnCrypto(
   void          *workspace,
   uint64_t       workspaceSize,
   aclOpExecutor *executor,
