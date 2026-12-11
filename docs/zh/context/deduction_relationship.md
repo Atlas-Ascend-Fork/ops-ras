@@ -39,8 +39,8 @@ aclTensor支持的数据类型参见[数据类型](data_type.md)，其中部分�
 
 ### 推导示例
 
-- 调用aclnnAdd接口时，如果输入参数的数据类型不一致，一个为float16，一个为float32，那么API内部就会将float16的数据类型转换成float32的数据类型然后进行计算。
-- 调用aclnnAdd接口时，如果输入参数的数据类型不一致，一个为float32，一个为bool，那么API内部就会将bool的数据类型转换成float32的数据类型然后进行计算。
+- 调用aclnnAdd接口时，如果输入参数的数据类型不一致，一个为f16，一个为f32，那么API内部就会将f16的数据类型转换成f32的数据类型然后进行计算。
+- 调用aclnnAdd接口时，如果输入参数的数据类型不一致，一个为f32，一个为bool，那么API内部就会将bool的数据类型转换成f32的数据类型然后进行计算。
 
 ## TensorScalar互推导关系
 
@@ -81,5 +81,5 @@ aclTensor支持的数据类型参见[数据类型](data_type.md)，其中部分�
 
 ### 推导示例
 
-- 如果输入Tensor的数据类型为float16，输入Scalar的数据类型为float32，那么API内部就会将输入Scalar的float32数据类型转换成float16数据类型然后进行计算。
-- 如果输入Tensor的数据类型为bool，输入Scalar的数据类型为float32，那么API内部就会将输入Tensor的bool数据类型转换成float32数据类型然后进行计算。
+- 如果输入Tensor的数据类型为f16，输入Scalar的数据类型为f32，那么API内部就会将输入Scalar的f32数据类型转换成f16数据类型然后进行计算。
+- 如果输入Tensor的数据类型为bool，输入Scalar的数据类型为f32，那么API内部就会将输入Tensor的bool数据类型转换成f32数据类型然后进行计算。
