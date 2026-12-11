@@ -326,7 +326,7 @@ function(add_modules_ut_sources)
     message(STATUS "=== Debug<add_modules_ut_sources>: ${MODULE_HOSTNAME} ${MODULE_MODE} ${MODULE_DIR}")
 
     string(FIND "${MODULE_HOSTNAME}_cases_obj" "tiling" TILING_FOUND_INDEX)
-    if (DEFINED ASCEND_COMPUTE_UNIT)
+    if (DEFINED ASCEND_COMPUTE_UNIT AND NOT "${ASCEND_COMPUTE_UNIT}" STREQUAL "")
         map_compute_unit(${ASCEND_COMPUTE_UNIT} compute_unit_long)
         get_target_dir(${compute_unit_long} target_dir)
     else()

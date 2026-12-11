@@ -52,7 +52,11 @@ static bool CheckShape(const aclTensor* x, const aclTensor* y)
 {
   size_t xDimNum = x->GetViewShape().GetDimNum();
   size_t yDimNum = y->GetViewShape().GetDimNum();
-  OP_CHECK(xDimNum == yDimNum,
+  bool sameShape = (xDimNum == yDimNum);
+  for (size_t i = 0; sameShape && i < xDimNum; ++i) {
+    sameShape = (x->GetViewShape().GetDim(i) == y->GetViewShape().GetDim(i));
+  }
+  OP_CHECK(sameShape,
     OP_LOGE(ACLNN_ERR_PARAM_INVALID, "Shape of x tensor should be same with y tensor, but (got x: %s, y: %s)", 
             op::ToString(x->GetViewShape()).GetString(), op::ToString(y->GetViewShape()).GetString()), return false);
   return true;

@@ -43,7 +43,7 @@ static bool CheckDtypeValid(const aclTensor* fd)
 
 static bool CheckShape(const aclTensor* fd)
 {
-  OP_CHECK(fd->GetViewShape().GetDimNum() == 1,
+  OP_CHECK(fd->GetViewShape().GetDimNum() == 1 && fd->GetViewShape().GetDim(0) == 1,
           OP_LOGE(ACLNN_ERR_PARAM_INVALID,
                   "Shape of fd tensor should be [1], but current is %s.",
                   op::ToString(fd->GetViewShape()).GetString()),
