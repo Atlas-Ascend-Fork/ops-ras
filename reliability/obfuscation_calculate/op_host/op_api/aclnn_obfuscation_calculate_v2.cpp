@@ -1,10 +1,10 @@
 /**
- * This program is free software, you can redistribute it and/or modify.
  * Copyright (c) 2026 Huawei Technologies Co., Ltd.
- * This file is a part of the CANN Open Software.
- * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "aclnn_obfuscation_calculate_v2.h"
@@ -57,12 +57,12 @@ static bool CheckShape(const aclTensor* x, const aclTensor* y)
     sameShape = (x->GetViewShape().GetDim(i) == y->GetViewShape().GetDim(i));
   }
   OP_CHECK(sameShape,
-    OP_LOGE(ACLNN_ERR_PARAM_INVALID, "Shape of x tensor should be same with y tensor, but (got x: %s, y: %s)", 
+    OP_LOGE(ACLNN_ERR_PARAM_INVALID, "Shape of x tensor should be same with y tensor, but (got x: %s, y: %s)",
             op::ToString(x->GetViewShape()).GetString(), op::ToString(y->GetViewShape()).GetString()), return false);
   return true;
 }
 
-static aclnnStatus CheckParams(const int32_t fd, const aclTensor* x, const int32_t param, 
+static aclnnStatus CheckParams(const int32_t fd, const aclTensor* x, const int32_t param,
                               const int32_t cmd, float obfCoefficient, const aclTensor* y)
 {
   // 1. 检查参数是否为空指针
@@ -78,7 +78,7 @@ static aclnnStatus CheckParams(const int32_t fd, const aclTensor* x, const int32
 }
 
 aclnnStatus aclnnObfuscationCalculateV2GetWorkspaceSize(int32_t fd, const aclTensor* x, int32_t param,
-                                                      int32_t cmd, float obfCoefficient, aclTensor* y, 
+                                                      int32_t cmd, float obfCoefficient, aclTensor* y,
                                                       uint64_t* workspaceSize, aclOpExecutor** executor)
 {
   L2_DFX_PHASE_1(aclnnObfuscationCalculateV2, DFX_IN(fd, x, param, cmd), DFX_OUT(y));

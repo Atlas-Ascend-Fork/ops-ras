@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# This program is free software, you can redistribute it and/or modify.
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
-# This file is a part of the CANN Open Software.
-# Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
 # Please refer to the License for details. You may not use this file except in compliance with the License.
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
@@ -388,7 +387,7 @@ namespace l0op {{
             if suffix:
                 op_type = op_type[:-len(suffix)]
             yield op_type, symbol
-    
+
 
     @staticmethod
     def _extract_op_symbol_pair_v2(symbol_file: str, search_key: str, prefix: str):
@@ -403,7 +402,7 @@ namespace l0op {{
                 op_type = op_type[len(prefix):]
             op_type = op_type.split("_")[0]
             yield op_type, symbol
-    
+
 
     @staticmethod
     def _extract_register_symbol(register_symbol: str):
@@ -417,7 +416,7 @@ namespace l0op {{
         func_name = symbol_data[-1]
         reference_code = f"&{register_symbol}"
         return namespace, func_name, reference_code
-    
+
 
     @staticmethod
     def _gen_binary_res_code(files):
@@ -447,7 +446,7 @@ extern const uint8_t _binary_{binary_name}_end[];
                 continue
             ini_content = self.generate_op_resouce_ini(op_type)
             self._save_op_resource(op_type, ini_content)
-    
+
 
     def generate_op_resouce_ini(self, op_type: str) -> str:
         value_dict = {
@@ -497,18 +496,18 @@ const OP_BINARY_RES& {op_type}KernelResource() {{
             self._op_res[ops].runtime_kb_files.append(kb_json)
             self._op_res[ops].runtime_kb_files.sort(key=lambda p: p.name)
         return self._op_res
-    
+
 
     def _analyze_ops_l0op(self):
         opapi_symbol = self._build_dir / "opapi_ras.txt"
         if not os.path.exists(opapi_symbol):
             return
         # infershape
-        conv_3d_cache = ['optiling::cachetiling::g_CacheTilingFactorykConv3D', 
-                        'optiling::cachetiling::g_CacheTilingFactorykConv3DBackpropFilter', 
-                        'optiling::cachetiling::g_CacheTilingFactorykConv3DBackpropFilterV2', 
+        conv_3d_cache = ['optiling::cachetiling::g_CacheTilingFactorykConv3D',
+                        'optiling::cachetiling::g_CacheTilingFactorykConv3DBackpropFilter',
+                        'optiling::cachetiling::g_CacheTilingFactorykConv3DBackpropFilterV2',
                         'optiling::cachetiling::g_CacheTilingFactorykConv3DBackpropInput']
-        conv_2d_cache = ['optiling::cachetiling::g_CacheTilingFactorykConv2DBackpropFilter', 
+        conv_2d_cache = ['optiling::cachetiling::g_CacheTilingFactorykConv2DBackpropFilter',
                         'optiling::cachetiling::g_CacheTilingFactorykConv2DBackpropInput']
         for op_type, _ in self._extract_op_symbol_pair(
                 opapi_symbol, "_kernelName_Be_Defined_Multi_Times__", "", ""
@@ -520,7 +519,7 @@ const OP_BINARY_RES& {op_type}KernelResource() {{
                 self._op_res[op_type].extend_register.extend(conv_2d_cache)
             self._l0op_list.append(op_type)
         self._l0op_list.sort()
-    
+
 
     def _save_op_resource(self, op_type, res_content):
         res_cpp_file = self._op_resource_path / f"{op_type}_op_resource.cpp"
@@ -657,7 +656,7 @@ const OP_BINARY_RES& {op_type}KernelResource() {{
             "tuning_helper_declaration": tuning_helper_declaration,
             "tuning_reg_func": tuning_reg_func,
         }
-    
+
     def _gen_binary_resource_code(self, op_type: str) -> str:
         """二进制"""
         # kernel

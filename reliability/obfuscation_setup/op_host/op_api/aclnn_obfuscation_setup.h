@@ -1,10 +1,10 @@
 /**
- * This program is free software, you can redistribute it and/or modify.
  * Copyright (c) 2026 Huawei Technologies Co., Ltd.
- * This file is a part of the CANN Open Software.
- * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #ifndef OP_API_INC_OBFUSCATION_SETUP_H_
@@ -19,7 +19,7 @@ extern "C" {
 /**
  * @brief aclnnObfuscationSetup的第一段接口，根据具体的计算流程，计算workspace大小。
  * @domain aclnn_ops_infer
- * 
+ *
  * 算子功能： PMCC项目初始化。
  * @param [in] fdToClose: host侧的int32_t，待关闭的socket连接符，cmd为3时填写本算子在cmd为1时返回的fd，否则填0。
  * @param [in] dataType: host侧的int32_t，代表Tensor数据类型的编号，仅在cmd设置为1或2时需要填写有效值，否则填0。
@@ -37,10 +37,10 @@ extern "C" {
  * @param [out] executor: 返回op执行器，包含算子计算流程。
  * @return aclnnStatus: 返回状态码。
  */
- ACLNN_API aclnnStatus aclnnObfuscationSetupGetWorkspaceSize(int32_t fdToClose, int32_t dataType, 
-                                                             int32_t hiddenSize, int32_t tpRank, 
-                                                             int32_t modelObfSeedId, int32_t dataObfSeedId, 
-                                                             int32_t cmd, int32_t threadNum, 
+ ACLNN_API aclnnStatus aclnnObfuscationSetupGetWorkspaceSize(int32_t fdToClose, int32_t dataType,
+                                                             int32_t hiddenSize, int32_t tpRank,
+                                                             int32_t modelObfSeedId, int32_t dataObfSeedId,
+                                                             int32_t cmd, int32_t threadNum,
                                                              aclTensor* fd, uint64_t* workspaceSize,
                                                              aclOpExecutor** executor);
 

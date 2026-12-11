@@ -1,10 +1,10 @@
 /**
- * This program is free software, you can redistribute it and/or modify.
  * Copyright (c) 2026 Huawei Technologies Co., Ltd.
- * This file is a part of the CANN Open Software.
- * Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
- * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "aclnn_obfuscation_setup_v2.h"
@@ -27,7 +27,7 @@ using namespace op;
 #ifdef __cplusplus
 extern "C" {
 #endif
- 
+
 // 根据API定义，需要列出所能支持的所有dtype
 static bool CheckNotNull(const aclTensor* fd)
 {
@@ -68,10 +68,10 @@ static aclnnStatus CheckParams(const int32_t fdToClose, const int32_t dataType,
   return ACLNN_SUCCESS;
 }
 
-aclnnStatus aclnnObfuscationSetupV2GetWorkspaceSize(int32_t fdToClose, int32_t dataType, 
+aclnnStatus aclnnObfuscationSetupV2GetWorkspaceSize(int32_t fdToClose, int32_t dataType,
                                                   int32_t hiddenSize, int32_t tpRank,
-                                                  int32_t modelObfSeedId, int32_t dataObfSeedId, 
-                                                  int32_t cmd, int32_t threadNum, float obfCoefficient, aclTensor* fd, 
+                                                  int32_t modelObfSeedId, int32_t dataObfSeedId,
+                                                  int32_t cmd, int32_t threadNum, float obfCoefficient, aclTensor* fd,
                                                   uint64_t* workspaceSize, aclOpExecutor** executor)
 {
   L2_DFX_PHASE_1(aclnnObfuscationSetupV2, DFX_IN(fdToClose, dataType, hiddenSize, tpRank, modelObfSeedId, dataObfSeedId, cmd, threadNum, obfCoefficient), DFX_OUT(fd));
@@ -90,7 +90,7 @@ aclnnStatus aclnnObfuscationSetupV2GetWorkspaceSize(int32_t fdToClose, int32_t d
   auto modelObfSeedIdTensor = uniqueExecutor.get() -> ConvertToTensor(&modelObfSeedId, 1, op::DataType::DT_INT32);
   auto dataObfSeedIdTensor = uniqueExecutor.get() -> ConvertToTensor(&dataObfSeedId, 1, op::DataType::DT_INT32);
 
-  auto fdOut = l0op::ObfuscationSetup(fdToCloseTensor, dataTypeTensor, hiddenSizeTensor, tpRankTensor, 
+  auto fdOut = l0op::ObfuscationSetup(fdToCloseTensor, dataTypeTensor, hiddenSizeTensor, tpRankTensor,
                                       modelObfSeedIdTensor,dataObfSeedIdTensor, cmd, threadNum, obfCoefficient, uniqueExecutor.get());
 
   // 固定写法，将计算结果转换成输出fd的数据类型
