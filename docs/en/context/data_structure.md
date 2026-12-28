@@ -1,72 +1,74 @@
 # Data Structures
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-12-16T12:48:24.412Z pushedAt=2026-12-17T06:47:53.001Z nl=2 -->
+
 This chapter provides the basic data structures required for calling CANN operator APIs. **Developers do not need to focus on their internal implementation and can use them directly.**
 
-Note that these basic data structures can be created through the "Public Interfaces" section in [Operator Library Interface](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/API/aolapi/operatorlist_00001.html), such as aclCreateTensor.
+Note that these basic data structures can be accessed via the "Common APIs" in [*Operator Library API*](https://hiascend.com/en/document/redirect/CannCommunityOplist), such as aclCreateTensor.
 
 - **aclTensor**
 
-  A structure defined by the framework to manage and store tensor data (such as multi-dimensional data like vectors and matrices). You can create this object through the **aclCreateTensor** interface.
+  A structure defined by the framework for managing and storing tensor data (such as vectors, matrices, and other multi-dimensional data). This object can be created through the **aclCreateTensor** interface.
 
-  ```bash
+  ```cpp
   typedef struct aclTensor aclTensor
   ```
 
 - **aclScalar**
 
-  A structure defined by the framework to manage and store scalar data (that is, a single value). You can create this object through the **aclCreateScalar** interface.
+  A framework-defined structure for managing and storing scalar data (i.e., a single numeric value). The object can be created through the **aclCreateScalar** interface.
 
-  ```bash
+  ```cpp
   typedef struct aclScalar aclScalar
   ```
 
 - **aclIntArray**
 
-  An array structure defined by the framework to manage and store integer data. You can create this object through the **aclCreateIntArray** interface.
+  A framework-defined array structure for managing and storing integer data. The object can be created through the **aclCreateIntArray** interface.
 
-  ```bash
+  ```cpp
   typedef struct aclIntArray aclIntArray
   ```
 
 - **aclFloatArray**
 
-  An array structure defined by the framework to manage and store float32 data. You can create this object through the **aclCreateFloatArray** interface.
+  An array structure defined by the framework for managing and storing float32 data. This object can be created through the **aclCreateFloatArray** interface.
 
-  ```bash
+  ```cpp
   typedef struct aclFloatArray aclFloatArray
   ```
 
 - **aclBoolArray**
 
-  An array structure defined by the framework to manage and store boolean data. You can create this object through the **aclCreateBoolArray** interface.
+  An array structure defined by the framework for managing and storing Boolean data. This object can be created through the **aclCreateBoolArray** interface.
 
-  ```bash
+  ```cpp
   typedef struct aclBoolArray aclBoolArray
   ```
 
 - **aclTensorList**
 
-  An array structure defined by the framework to manage and store multiple tensor data. You can create this object through the **aclCreateTensorList** interface.
+  An array structure defined by the framework for managing and storing multiple tensor data. This object can be created through the **aclCreateTensorList** interface.
 
-  ```bash
+  ```cpp
   typedef struct aclTensorList aclTensorList
   ```
 
 - **aclScalarList**
 
-  An array structure defined by the framework to manage and store scalar data. You can create this object through the **aclCreateScalarList** interface.
+  An array structure defined by the framework for managing and storing scalar data. This object can be created through the **aclCreateScalarList** interface.
 
-  ```bash
+  ```cpp
   typedef struct aclScalarList aclScalarList
   ```
 
 - **aclOpExecutor**
 
-  An executor data structure defined by the framework, which is a container used to execute operator calculations.
+  An executor data structure defined by the framework, serving as a container for executing operator computations.
 
-  Typically, when calling the first-stage interface aclxxXxxGetWorkspaceSize, the framework automatically creates an aclOpExecutor; after calling the second-stage interface aclxxXxx, the object is automatically released.
+  Typically, when calling the one-stage operator interface aclxxXxxGetWorkspaceSize, the framework automatically creates an aclOpExecutor; after calling the two-stage interface aclxxXxx, the object is automatically released.
 
-  ```bash
+  ```cpp
   typedef struct aclOpExecutor aclOpExecutor
   ```
 
@@ -74,6 +76,6 @@ Note that these basic data structures can be created through the "Public Interfa
 
   A stream processing data structure defined by the framework, used to manage and maintain the execution order of some asynchronous operations.
 
-  ```bash
+  ```cpp
   typedef void *aclrtStream
   ```

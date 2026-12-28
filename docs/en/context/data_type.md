@@ -1,12 +1,13 @@
-# Data Types
+# Data Type
 
-When creating an aclTensor through the **aclCreateTensor** interface, refer to [ACL API (C)](https://www.hiascend.com/document/detail/en/canncommercial/latest/API/appdevgapi/aclcppdevg_03_0004.html) for the full list of supported data types under "Data Types and Their Operation Interfaces > aclDataType".
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-12-16T12:48:20.121Z pushedAt=2026-12-17T06:47:52.999Z nl=2 -->
 
-For the parameter description of two-stage interfaces, the supported data types will use the following abbreviated forms for convenience.
+For the complete list of data types supported when creating an aclTensor through the **aclCreateTensor** API, see "Data Types and Related APIs > aclDataType" in [*Runtime APIs*](https://hiascend.com/en/document/redirect/CannCommunityCppApi).
+In the Parameters section of a two-phase API, the supported data types are represented by the following abbreviated forms for ease of description.
 
-**Table 1**  Data Type Abbreviations
+**Table 1**  Data type abbreviations
 
-|   Original Data Type    | Abbreviation (case-insensitive) |
+|   Primitive Data Type    | Abbreviation (Case-Insensitive) |
 | :---------------: | :----------------------: |
 |     ACL_FLOAT     |      FLOAT or FLOAT32      |
 |    ACL_FLOAT16    |         FLOAT16          |

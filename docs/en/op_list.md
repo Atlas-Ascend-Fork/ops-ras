@@ -1,22 +1,24 @@
 # Operator List
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-12-16T12:53:50.868Z pushedAt=2026-12-17T06:47:53.059Z nl=2 -->
+
 > Description:
 >
-> - **Operator directory**: The directory name is the operator name in lowercase underscore form. Each directory contains all the deliverables for that operator, including code implementation, examples, documentation, and so on. For the directory structure, see [Project Directory](./install/dir_structure.md).
+> - **Operator directory**: The directory name is the lowercase underscore form of the operator name. Each directory contains all deliverables of the operator, including code implementation, examples, and documents. For details about the directory, see [Project Directory](./install/dir_structure.md).
 >
-> - **Operator execution hardware unit**: Most operators run on AI Core, and a small number of operators run on AI CPU. By default, operators mentioned in the project generally refer to AI Core operators. For detailed information about AI Core and AI CPU, see "Concept Principles and Terminology > Hardware Architecture and Data Processing Principles" in [Ascend C Operator Development](https://hiascend.com/document/redirect/CannCommunityOpdevAscendC).
-> - **Operator interface list**: To facilitate operator invocation, CANN provides a set of C APIs for executing operators, generally prefixed with aclnn. For the full list of interfaces, see [aclnn List](op_api_list.md).
-> - **V Version Evolution Description**: Some operators have multiple V versions. When using them, select the highest V version (higher-version operators already include all the capabilities of lower-version operators).
+> - **Operator execution hardware unit**: Most operators run on AI Core, and a few run on AI CPU. By default, operators mentioned in the project refer to AI Core operators. For details about AI Core and AI CPU, see "Concepts, Principles, and Terms > Hardware Architecture and Data Processing Principles" in [*Ascend C Operator Development*](https://hiascend.com/en/document/redirect/CannCommunityOpdevAscendC).
+> - **Operator API list**: To facilitate operator calls, CANN provides a set of C APIs for executing operators, generally prefixed with aclnn. For the full list of APIs, see [aclnn List](op_api_list.md).
+> - **V version evolution description**: Some operators have multiple V versions. Use the highest V version (a higher version is compatible with all capabilities of lower versions).
 
-All operator categories and operator lists provided by the project are as follows:
+All operator categories and operators provided by the project are as follows:
 
 <table><thead>
   <tr>
     <th rowspan="2">Operator Category</th>
     <th rowspan="2">Operator Directory</th>
     <th colspan="2">Operator Implementation</th>
-    <th>aclnn Invocation</th>
-    <th>Graph Mode Invocation</th>
+    <th>aclnn Call</th>
+    <th>Graph Mode Call</th>
     <th rowspan="2">Operator Execution Hardware Unit</th>
     <th rowspan="2">Description</th>
   </tr>
@@ -35,7 +37,7 @@ All operator categories and operator lists provided by the project are as follow
     <td>√</td>
     <td>-</td>
     <td>AI Core</td>
-    <td>Performs fault detection on a precomputed matrix multiplication result based on V-ABFT.</td>
+    <td>Performs fault-tolerant detection on precomputed matrix multiplication results based on V-ABFT.</td>
   </tr>
 </tbody>
 </table>

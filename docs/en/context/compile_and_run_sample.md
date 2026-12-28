@@ -1,44 +1,46 @@
-# Compilation and Running Examples
+# Compile and Run Samples
+
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-12-16T12:48:07.739Z pushedAt=2026-12-17T06:47:52.993Z nl=2 -->
 
 ## Prerequisites
 
-- If you need to compile and execute operator APIs, ensure that the basic environment has been set up, including driver, firmware, CANN software package, ops package, etc.
-- For the operator API calling process and compilation and running operations, refer to [Application Development (C&C++)](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/programug/acldevg/aclcppdevg_000006.html) under "Single Operator Invocation > Single Operator API Execution > Calling aclnn Interface Example Code".
+- To compile and execute operator APIs, ensure that the basic environment is set up, including the driver, firmware, CANN software package, and ops package.
+- For details about the invocation process of the operator API and the compile and run operations, see "Single-Operator Invocation > Single-Operator API Execution > Example Code for Invoking the aclnn API" in *[Application Development (C&C++)](https://hiascend.com/en/document/redirect/CannCommunityCppInferWizard)*.
 
-## Pre-compilation Preparation
+## Preparations Before Compilation
 
-This chapter uses a co-located development and runtime environment, where the machine with an AI processor is used for both development and execution. The **AddExample operator** is used below. Other operators follow the same general calling and compilation flow; adapt the API source file (*.cpp) and CMakeLists.txt as needed.
+This chapter uses the co-location of development and operation environments as an example. That is, the machine with an AI processor serves as both the development environment and the operation environment. In this use case, code development and code execution are performed on the same machine. The **AddExample operator** is used as an example here. The invocation logic, procedure, and build script of other operators are roughly the same as those of the AddExample operator. Modify the API invocation script (\*.cpp) and the build script (CMakeLists.txt) as required.
 
-- **Example Code**
+- **Sample Code**
 
-   AddExample performs element-wise tensor addition. Use [test_aclnn_add_example.cpp](../../../examples/add_example/examples/test_aclnn_add_example.cpp) as the example source file and name it `test_aclnn_add_example.cpp`.
+   The AddExample operator implements tensor addition. Obtain the sample code from [test_aclnn_add_example.cpp](../../../examples/add_example/examples/test_aclnn_add_example.cpp) and name the code file “**test\_aclnn\_add\_example.cpp**”.
 
 - **CMakeLists File**
 
-    The CMake file example is as follows. Please modify according to the actual situation:
+    The following is an example of the CMake file. Modify it based on the actual situation:
 
-    ```bash
+    ```cpp
     # Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
 
     # CMake lowest version requirement
     cmake_minimum_required(VERSION 3.14)
 
-    # Set project name
+    # Set the project name.
     project(ACLNN_EXAMPLE)
 
     # Compile options
     add_compile_options(-std=c++11)
 
-    # Set compilation options
+    # Set the compile options.
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY  "./bin")
     set(CMAKE_CXX_FLAGS_DEBUG "-fPIC -O0 -g -Wall")
     set(CMAKE_CXX_FLAGS_RELEASE "-fPIC -O2 -Wall")
 
-    # Set executable file name (such as opapi_test) and specify the directory where the operator file *.cpp to be run is located
+    # Set the executable file name (for example, opapi_test) and specify the directory where the operator file *.cpp to be run is located.
     add_executable(opapi_test
                    test_aclnn_add_example.cpp)
 
-    # Set ASCEND_PATH (CANN software package directory, please modify according to the actual path) and INCLUDE_BASE_DIR (header file directory)
+    # Set ASCEND_PATH (the CANN software package directory; modify it based on the actual path) and INCLUDE_BASE_DIR (the header file directory).
     if(NOT "$ENV{ASCEND_CUSTOM_PATH}" STREQUAL "")
         set(ASCEND_PATH $ENV{ASCEND_CUSTOM_PATH})
     else()
@@ -50,36 +52,36 @@ This chapter uses a co-located development and runtime environment, where the ma
         ${INCLUDE_BASE_DIR}/aclnn
     )
 
-    # Set linked library file path
+    # Set the path of the library files to be linked.
     target_link_libraries(opapi_test PRIVATE
                           ${ASCEND_PATH}/lib64/libascendcl.so
                           ${ASCEND_PATH}/lib64/librasopbase.so
                           ${ASCEND_PATH}/lib64/libopapi_ras.so)
 
-    # The executable file is in the bin directory under the CMakeLists file directory
+    # The executable file is in the bin directory of the directory where the CMakeLists file is located.
     install(TARGETS opapi_test DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
     ```
 
-## Compilation and Running
+## Compile and Run
 
-  1. Prepare the operator calling code (*.cpp) and compilation script (CMakeLists.txt) in advance.
+  1. Prepare the operator invocation code (\*.cpp) and the build script (CMakeLists.txt) in advance.
   2. Configure environment variables.
 
-     After installing the CANN software, log in to the environment as the CANN runtime user and execute the following command to make the environment variables effective.
+     After installing the CANN software, log in to the CANN runtime environment as the user and execute the following command to make the environment variables take effect:
 
         ```bash
         source ${INSTALL_DIR}/set_env.sh
         ```
 
-     Where ${INSTALL_DIR} is the storage path after CANN software installation. Please replace according to the actual situation.
+     Where `${INSTALL_DIR}` is the storage path of the CANN software after installation. Replace it with the actual path as needed.
   3. Compile and run.
-        - Enter the directory where CMakeLists.txt is located and execute the following command to create a new build directory to store the generated compilation files.
+        - Go to the directory where CMakeLists.txt is located and run the following command to create a build directory for storing the generated compilation files.
 
             ```bash
             mkdir -p build
             ```
 
-        - Enter the build directory, execute the cmake command to compile, and then execute the make command to generate the executable file.
+        - Go to the build directory, run the cmake command to compile, and then run the make command to generate the executable file.
 
           ```bash
           cd build
@@ -87,40 +89,24 @@ This chapter uses a co-located development and runtime environment, where the ma
           make
           ```
 
-          After successful compilation, the opapi\_test executable file will be generated in the bin folder under the build directory.
+          After successful compilation, the opapi\_test executable file is generated in the bin folder under the build directory.
 
-        - Enter the bin directory and run the executable file opapi_test.
+        - Go to the bin directory and run the executable file opapi_test.
 
           ```bash
           cd bin
           ./opapi_test
           ```
 
-          Taking the running result of AddExample as an example, the output is similar to the following:
+        The following is an example of the execution result of the AddExample operator:
 
-          ```bash
-          result[0] is: 1.200000
-          result[1] is: 2.200000
-          result[2] is: 3.200000
-          result[3] is: 5.400000
-          result[4] is: 6.400000
-          result[5] is: 7.400000
-          result[6] is: 9.600000
-          result[7] is: 10.600000
-          ```
-
-          If the execution result reports an error and the expected result does not appear, you can use the aclGetRecentErrMsg interface to obtain the specific error information.
-          Example of obtaining exception information when calling `aclnnAddExampleGetWorkspaceSize` fails:
-
-          ```bash
-          // selfX is nullptr
-          ret = aclnnAddExampleGetWorkspaceSize(selfX, selfY, out, &workspaceSize, &executor);
-          CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnAddExampleGetWorkspaceSize failed. ERROR: %d\n[ERROR msg]%s", ret, aclGetRecentErrMsg()); return ret);
-          ```
-
-          The above null pointer construction problem obtains error information as shown below:
-
-          ```bash
-          aclnnAddExampleGetWorkspaceSize failed. ERROR: 161001
-          [ERROR msg][PID:xxxx] xxx(timestamp) AclNN_Parameter_Error(EZ1001): Expected a proper Tensor but got null for an input argument.
-          ```
+        ```text
+        result[0] is: 1.200000
+        result[1] is: 2.200000
+        result[2] is: 3.200000
+        result[3] is: 5.400000
+        result[4] is: 6.400000
+        result[5] is: 7.400000
+        result[6] is: 9.600000
+        result[7] is: 10.600000
+        ```

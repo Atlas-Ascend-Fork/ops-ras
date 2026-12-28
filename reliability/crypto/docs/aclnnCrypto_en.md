@@ -1,6 +1,8 @@
 # aclnnCrypto
 
-## Product Support
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-12-16T12:54:55.539Z pushedAt=2026-12-17T06:47:53.068Z nl=2 -->
+
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - <term>Ascend 950PR&950DT products</term>: Not supported
@@ -21,17 +23,17 @@
 - <term>Atlas training products</term>: Not supported
 <!-- end id6 -->
 
-## Function Description
+## Function
 
-- API function: provides key reading and encryption/decryption functions. The key reading function obtains the SPDM-derived encryption/decryption key and writes it to the device-side tensor. The encryption/decryption function uses the read key to encrypt or decrypt the device-side tensor.
+- API function: divided into the read key function and the encryption/decryption function. The read key function obtains the encryption/decryption key derived by SPDM and writes it into the device-side tensor. The encryption/decryption function uses the read key to encrypt/decrypt the device-side tensor.
 
-  Key reading: Before reading the key, the host and the device have already derived the encryption/decryption key through SPDM, and the caller has obtained the keyId of the key to be read. During key reading, the key is obtained from the KMS-proxy through UDS based on key_id, alg_type, and key_type, and written to the device-side aclTensor key.
+  Read key: Before reading the key, the host and device have already derived the encryption/decryption key through SPDM, and the caller has already obtained the keyId of the key to be read. When reading the key, the key is obtained from KMS-proxy through UDS by key_id, alg_type, and key_type, and written into the device-side aclTensor key.
 
-  Encryption/decryption: During encryption/decryption, the standard AES_CTR_128 and AES_GCM_128 algorithms are used for computation. The key used is the device-side aclTensor key passed as input (already written by the key reading function). The IV and tag can be transferred from the host to the device side.
+  Encryption/decryption: The standard AES_CTR_128 and AES_GCM_128 algorithms are used for encryption/decryption. The key used is the input device-side aclTensor key (already written by the read key function). The iv and tag used can be transferred from the host to the device side.
 
-## Function Prototype
+## Prototype
 
-Each operator uses a two-phase API. Call the "aclnnCryptoGetWorkspaceSize" API to obtain the required workspace size and the executor that contains the operator computation flow, and then call the "aclnnCrypto" API to execute the computation.
+Each operator uses a two-phase API. You must first call the "aclnnCryptoGetWorkspaceSize" API to obtain the workspace size required for calculation and the executor that includes the calculation process of the operator, and then call the "aclnnCrypto" API to perform the calculation.
 
 ```c++
 aclnnStatus aclnnCryptoGetWorkspaceSize(
@@ -57,7 +59,7 @@ aclnnStatus aclnnCrypto(
 
 ## aclnnCryptoGetWorkspaceSize
 
-- **Parameter Description**
+- **Parameters**
 
   <table style="undefined;table-layout: fixed; width: 1452px"><colgroup>
     <col style="width: 174px">
@@ -74,99 +76,99 @@ aclnnStatus aclnnCrypto(
         <th>Parameter</th>
         <th>Input/Output</th>
         <th>Description</th>
-        <th>Usage</th>
+        <th>Instruction</th>
         <th>Data Type</th>
         <th>Data Format</th>
-        <th>Shape</th>
+        <th>Dimension (shape)</th>
         <th>Non-contiguous Tensor</th>
       </tr></thead>
     <tbody>
       <tr>
-        <td>key (aclTensor*)</td>
+        <td>key(aclTensor*)</td>
         <td>Input</td>
         <td>Key used by the operator.</td>
-        <td>Empty tensors are not supported.</td>
+        <td>Does not support null tensor.</td>
         <td>UINT8</td>
         <td>ND</td>
-        <td>Any dimension</td>
+        <td>Arbitrary dimensions</td>
         <td>√</td>
       </tr>
       <tr>
         <td>inputText (aclTensor*) </td>
         <td>Input</td>
-        <td>Plaintext or ciphertext for operator encryption/decryption input.</td>
+        <td>Plaintext or ciphertext input for operator encryption/decryption.</td>
         <td>
-            Empty tensors are supported and can be empty during key reading.
-            The shape and type must be consistent with outputText.</td>
+            Supports null tensor. Can be null when reading the key.
+            Shape and type must be consistent with outputText.</td>
         <td>FLOAT, FLOAT16, INT32, INT64, INT16, INT8, UINT8, DOUBLE, BFLOAT16</td>
         <td>ND</td>
-        <td>Any dimension</td>
+        <td>Arbitrary dimensions</td>
         <td>√</td>
       </tr>
       <tr>
-        <td>outputText (aclTensor*)</td>
+        <td>outputText(aclTensor*)</td>
         <td>Input/Output</td>
-        <td>Plaintext or ciphertext for operator encryption/decryption output.</td>
-        <td>Empty tensors are supported and can be empty during key reading. The shape and type must be consistent with inputText.</td>
+        <td>Plaintext or ciphertext output by operator encryption/decryption.</td>
+        <td>Supports null tensor. Can be null when reading the key. Shape and type must be consistent with inputText.</td>
         <td>FLOAT, FLOAT16, INT32, INT64, INT16, INT8, UINT8, DOUBLE, BFLOAT16</td>
         <td>ND</td>
-        <td>Any dimension</td>
+        <td>Arbitrary dimensions</td>
         <td>√</td>
       </tr>
       <tr>
         <td>iv (aclTensor*)</td>
         <td>Input</td>
-        <td>IV used by the operator for encryption/decryption.</td>
-        <td>Empty tensors are supported and can be empty during key reading.</td>
+        <td>IV used for operator encryption/decryption.</td>
+        <td>Supports null tensor. Can be null when reading the key.</td>
         <td>UINT8</td>
         <td>ND</td>
-        <td>Any dimension</td>
+        <td>Arbitrary dimensions</td>
         <td>√</td>
       </tr>
       <tr>
         <td>opConfig (aclTensor*)</td>
         <td>Input</td>
         <td>Operator parameter settings. The structure is {version, mode, alg_type, key_type, key_id, device_id}.</td>
-        <td>Empty tensors are not supported. version indicates the operator version. The value range is [1, 2]. 1 indicates the version that supports A2/A3, and 2 indicates the version that supports A5. mode indicates the operator working mode. The value range is [0, 2]. 0 indicates key reading, 1 indicates encryption mode, and 2 indicates decryption mode. alg_type indicates the algorithm type. The value range is [1, 2]. 1 indicates the AES_CTR_128 algorithm, and 2 indicates the AES_GCM_128 algorithm. key_type indicates the key type. The value range is [1]. The default value is 1, indicating that the key is stored in the tensor pointed to by key. key_id indicates the key ID. The value range is [0, UINT32_MAX]. The value starts from 0. A larger key_id indicates a newer key. device_id indicates the device ID. The value range is [0, 63]. The value starts from 0.</td>
+        <td>Does not support null tensor. version represents the operator version, with a value range of [1,2]. 1 represents the version supporting A2/A3, and 2 represents the version supporting A5. mode represents the operator working mode, with a value range of [0,2]. 0 represents reading the key, 1 represents encryption mode, and 2 represents decryption mode. alg_type represents the algorithm type, with a value range of [1,2]. 1 represents the AES_CTR_128 algorithm, and 2 represents the AES_GCM_128 algorithm. key_type represents the key type, with a value range of [1]. The default is 1, indicating that the key is stored in the tensor pointed to by key. key_id represents the key ID, with a value range of [0,UINT32_MAX], starting from 0. A larger key_id indicates a newer key. device_id represents the device ID, with a value range of [0,63], starting from 0.</td>
         <td>UINT32</td>
         <td>ND</td>
-        <td>Any dimension</td>
+        <td>Arbitrary dimensions</td>
         <td>√</td>
       </tr>
       <tr>
         <td>tag (aclTensor*)</td>
         <td>Input/Output</td>
         <td>Tag used for encryption/decryption.</td>
-        <td>Empty tensors are supported. The tag can be an empty tensor during key reading and AES-CTR-128 encryption/decryption.</td>
+        <td>Supports null tensor. Can be null when reading the key and during AES-CTR-128 encryption/decryption.</td>
         <td>UINT8</td>
         <td>ND</td>
-        <td>Any dimension</td>
+        <td>Arbitrary dimensions</td>
         <td>√</td>
       </tr>
       <tr>
         <td>aad (aclTensor*)</td>
         <td>Input/Output</td>
         <td>Auxiliary information used by the operator.</td>
-        <td>Only empty tensors are supported. Non-empty tensors are not supported in the current version.</td>
+        <td>Only supports null tensor. Passing in a non-null tensor is currently not supported.</td>
         <td>UINT8</td>
         <td>ND</td>
-        <td>Any dimension</td>
+        <td>Arbitrary dimensions</td>
         <td>-</td>
       </tr>
       <tr>
         <td>out (aclTensor*)</td>
         <td>Output</td>
-        <td>Status code indicating whether the operator execution succeeded or failed.</td>
-        <td>Empty tensors are not supported.</td>
+        <td>Status code, indicating whether the operator executes successfully or fails.</td>
+        <td>Does not support null tensor.</td>
         <td>UINT32</td>
         <td>ND</td>
         <td>(1)</td>
         <td>-</td>
       </tr>
       <tr>
-        <td>workspaceSize (uint64_t)*</td>
+        <td>workspaceSize(uint64_t)*</td>
         <td>Output</td>
-        <td>Returns the workspace size that the user needs to allocate on the device side.</td>
+        <td>Returns the workspace size that the user needs to apply for on the device side.</td>
         <td>-</td>
         <td>-</td>
         <td>-</td>
@@ -174,9 +176,9 @@ aclnnStatus aclnnCrypto(
         <td>-</td>
       </tr>
       <tr>
-        <td>executor (aclOpExecutor**)</td>
+        <td>executor(aclOpExecutor**)</td>
         <td>Output</td>
-        <td>Returns the operator executor, which contains the operator computation flow.</td>
+        <td>Returns the op executor, which contains the operator computation process.</td>
         <td>-</td>
         <td>-</td>
         <td>-</td>
@@ -188,9 +190,9 @@ aclnnStatus aclnnCrypto(
 
 - **Return Value**
 
-  aclnnStatus: status code. For details, refer to [aclnn Return Codes](../../../docs/en/context/aclnn_return_code.md).
+  aclnnStatus: return status code. For details, see [aclnn Return Code](../../../docs/en/context/aclnn_return_code.md).
 
-  The first-phase API performs input parameter validation. An error is reported in the following scenarios:
+  The first-phase API performs input parameter validation and returns an error in the following scenarios:
 
   <table style="undefined;table-layout: fixed;width: 1202px"><colgroup>
   <col style="width: 262px">
@@ -208,7 +210,7 @@ aclnnStatus aclnnCrypto(
     <tr>
       <td>ACLNN_ERR_PARAM_NULLPTR</td>
       <td>161001</td>
-      <td>A null pointer exists in the input pointers.</td>
+      <td>A null pointer exists in the passed-in pointers.</td>
     </tr>
     <tr>
       <td>ACLNN_ERR_PARAM_INVALID</td>
@@ -220,7 +222,7 @@ aclnnStatus aclnnCrypto(
 
 ## aclnnCrypto
 
-- **Parameter Description**
+- **Parameters**
   <table style="undefined;table-layout: fixed; width: 1154px"><colgroup>
   <col style="width: 153px">
   <col style="width: 121px">
@@ -236,47 +238,47 @@ aclnnStatus aclnnCrypto(
     <tr>
       <td>workspace</td>
       <td>Input</td>
-      <td>Workspace memory address allocated on the device side.</td>
+      <td>Workspace memory address applied for on the device side.</td>
     </tr>
     <tr>
       <td>workspaceSize</td>
       <td>Input</td>
-      <td>Workspace size allocated on the device side, obtained from the first-phase API aclnnCryptoGetWorkspaceSize.</td>
+      <td>Workspace size applied for on the device side, obtained through the first-phase aclnnCryptoGetWorkspaceSize API.</td>
     </tr>
     <tr>
       <td>executor</td>
       <td>Input</td>
-      <td>Operator executor, which contains the operator computation flow.</td>
+      <td>Returns the op executor, which contains the operator computation process.</td>
     </tr>
     <tr>
       <td>stream</td>
       <td>Input</td>
-      <td>Stream used to execute the task.</td>
+      <td>Stream that specifies the task to execute.</td>
     </tr>
   </tbody>
   </table>
 
 - **Return Value**
 
-    Returns the aclnnStatus status code. For details, refer to [aclnn Return Codes](../../../docs/en/context/aclnn_return_code.md).
+    Returns the aclnnStatus status code. For details, see [aclnn Return Code](../../../docs/en/context/aclnn_return_code.md).
 
-## Precautions
+## Constraints
 
-- Deterministic computation: aclnnCrypto uses the deterministic implementation by default.
+- Deterministic computation: aclnnCrypto defaults to a deterministic implementation.
 
-- Input parameter constraints:
-  1. When opConfig.mode = 0 (key reading), inputText, outputText, iv, and tag can be empty (no error is reported even if the type and shape meet the constraints).
-  2. key, opConfig, and out cannot be empty.
-  3. When inputText and outputText are not empty, their shapes and sizes must be the same (same type, same number of dimensions, and same size for each dimension).
-  4. The type of each non-empty input parameter must meet the type constraints in the table.
-  5. When opConfig.algType = 1 (AES-CTR-128 algorithm), tag can be empty (the tag is not used even if it is not empty).
-  6. When opConfig.algType = 2 (AES-GCM-128 algorithm), tag cannot be empty.
-  7. The opConfig parameters must meet the definitions: version values are 1 and 2, mode values are 0, 1, and 2, algType values are 1 and 2, keyType value is 1, keyId value range is [0, UINT32_MAX], and deviceId value range is [0, 63].
-  8. During key reading, a valid keyId must be passed (one keyId corresponds to one SPDM-derived encryption/decryption key). Otherwise, an error is reported.
+- Input constraints:
+  1. When opConfig.mode = 0 (read key), inputText, outputText, iv, and tag can be null (non-null values whose type and shape comply with the constraints will not report an error).
+  2. key, opConfig, and out cannot be null.
+  3. When inputText and outputText are not null, they must have the same shape and size (same type, same number of dimensions, and the same size for each dimension).
+  4. Types of non-null input parameters must conform to the type constraints in the table.
+  5. When opConfig.algType = 1 (AES-CTR-128 algorithm), tag can be null (the parameter is not used even if it is not null).
+  6. When opConfig.algType = 2 (AES-GCM-128 algorithm), tag cannot be null.
+  7. Parameters of opConfig must comply with the definition: version value 1, 2; mode value 0, 1, 2; algType value 1, 2; keyType value 1; keyId value [0, UINT32_MAX]; deviceId value [0,63].
+  8. When reading the key, a correct keyId must be passed in (each keyId corresponds to one encryption/decryption key derived by SPDM); otherwise, an error is reported.
 
-## Invocation Sample
+## Examples
 
-The following sample code is for reference only. For the specific compilation and execution process, refer to [Compilation and Execution Sample](../../../docs/en/context/compile_and_run_sample.md).
+The sample code is as follows, for reference only. For the specific compilation and execution process, see [Compile and Run Samples](../../../docs/en/context/compile_and_run_sample.md).
 
 ```cpp
 #include <iostream>
@@ -328,7 +330,7 @@ enum CryptoKeyType {
 };
 
 struct OpConfig {
-    uint32_t version; // A2A3 version == 1, A5 version == 2
+    uint32_t version; //A2A3version == 1 A5version == 2
     uint32_t mode;  // 1 enc, 2 dec
     uint32_t alg_type; // CryptoAlgType 1 aes-128-ctr, 2 aes-128-gcm
     uint32_t key_type; // 1
@@ -342,30 +344,30 @@ int aes_128_ctr_encrypt(const unsigned char *key, const unsigned char *iv,
     EVP_CIPHER_CTX *ctx = NULL;
     int len = 0, ciphertext_len = 0;
 
-    // 1. Create and initialize the encryption context
+    // 1. Create and initialize the encryption context.
     if (!(ctx = EVP_CIPHER_CTX_new())) return -1;
 
-    // 2. Initialize the encryption algorithm: AES-128-CTR
+    // 2. Initialize the encryption algorithm: AES-128-CTR.
     if (1 != EVP_EncryptInit_ex(ctx, EVP_aes_128_ctr(), NULL, key, iv)) {
         EVP_CIPHER_CTX_free(ctx);
         return -1;
     }
 
-    // 3. Block encryption (supports data of arbitrary length)
+    // 3. Encrypt block by block (supports data of arbitrary length).
     if (1 != EVP_EncryptUpdate(ctx, ciphertext, &len, plaintext, plaintext_len)) {
         EVP_CIPHER_CTX_free(ctx);
         return -1;
     }
     ciphertext_len += len;
 
-    // 4. Process the last block (no actual data in CTR mode, but this call is required)
+    // 4. Process the last block (no actual data in CTR mode, but must call).
     if (1 != EVP_EncryptFinal_ex(ctx, ciphertext + len, &len)) {
         EVP_CIPHER_CTX_free(ctx);
         return -1;
     }
     ciphertext_len += len;
 
-    // 5. Release the context
+    // 5. Release the context.
     EVP_CIPHER_CTX_free(ctx);
     if (ciphertext_len != plaintext_len) {
         return -1;
@@ -379,29 +381,29 @@ int aes_128_ctr_decrypt(const unsigned char *key, unsigned char *iv,
     EVP_CIPHER_CTX *ctx = NULL;
     int len = 0, plaintext_len = 0;
 
-    // 1. Create and initialize the decryption context
+    // 1. Create and initialize the decryption context.
     if (!(ctx = EVP_CIPHER_CTX_new())) return -1;
 
-    // 2. Initialize the decryption algorithm: AES-128-CTR
+    // 2. Initialize the decryption algorithm: AES-128-CTR.
     if (1 != EVP_DecryptInit_ex(ctx, EVP_aes_128_ctr(), NULL, key, iv)) {
         EVP_CIPHER_CTX_free(ctx);
         return -1;
     }
 
-    // 3. Block decryption
+    // 3. Decrypt block by block.
     if (1 != EVP_DecryptUpdate(ctx, plaintext, &len, ciphertext, ciphertext_len)) {
         EVP_CIPHER_CTX_free(ctx);
         return -1;
     }
     plaintext_len += len;
 
-    // 4. Process the last block (no actual data in CTR mode, but this call is required)
+    // 4. Process the last block (no actual data in CTR mode, but must call).
     if (1 != EVP_DecryptFinal_ex(ctx, plaintext + len, &len)) {
         EVP_CIPHER_CTX_free(ctx);
         return -1;
     }
     plaintext_len += len;
-    // 5. Release the context
+    // 5. Release the context.
     EVP_CIPHER_CTX_free(ctx);
 
     if (ciphertext_len != plaintext_len) {
@@ -463,9 +465,9 @@ int aes_128_gcm_decrypt(unsigned char *key, unsigned char *iv,
         EVP_CIPHER_CTX_free(ctx);
         return -3;
     }
-    // Release
+    // Release.
     EVP_CIPHER_CTX_free(ctx);
-    // GCM ciphertext length = plaintext length
+    // GCM ciphertext length = plaintext length.
     if (plaintext_len != ciphertext_len) {
         return -4;
     }
@@ -539,7 +541,7 @@ void HostCryptoGcm(unsigned char *key, unsigned char *iv, int text_len, unsigned
     if (mode == 1) {
         res = aes_128_gcm_encrypt(reinterpret_cast<unsigned char *>(key), reinterpret_cast<unsigned char *>(iv), input_data, text_len, reinterpret_cast<unsigned char *>(out_data), tag);
     }
-    else if (mode == 2) { // Encrypt first, then decrypt
+    else if (mode == 2) { // Encrypt first, then decrypt.
         std::vector<uint8_t> org_data(text_len, 1);
         res = aes_128_gcm_encrypt(reinterpret_cast<unsigned char *>(key), reinterpret_cast<unsigned char *>(iv), reinterpret_cast<unsigned char *>(org_data.data()), text_len, reinterpret_cast<unsigned char *>(input_data), tag);
         if (res != 0) {
@@ -568,7 +570,7 @@ void HostCryptoGcm(unsigned char *key, unsigned char *iv, int text_len, unsigned
 }
 
 int main(int argc, char *argv[]) {
-    // ===================== 1. Initialization =====================
+    // ===================== 1. Initialize =====================
 
     int msg_len = std::stoi(argv[1]);
     int mode = std::stoi(argv[2]);
@@ -580,16 +582,16 @@ int main(int argc, char *argv[]) {
     CHECK_RET(ret == 0, LOG_PRINT("Init acl failed. ERROR: %d\n", ret); return ret);
     printf("start\n");
     // ===================== 2. Construct all input and output tensors =====================
-    // Modify the shape and data based on the actual operator requirements.
-    std::vector<int64_t> shape_scalar = {1};       // Use shape [1] for scalar
+    // You can modify the shape and data based on the actual operator requirements.
+    std::vector<int64_t> shape_scalar = {1};       // Use shape [1] for scalar.
     std::vector<int64_t> key_shape_data = {16};        // key shape
     std::vector<int64_t> input_shape_data = {msg_len};
     std::vector<int64_t> iv_shape_data = {32};
     std::vector<int64_t> shape_op_cfg = {6};
-    std::vector<int64_t> shape_output = {msg_len};      // output shape
+    std::vector<int64_t> shape_output = {msg_len};      // Output shape.
     std::vector<int64_t> shape_y = {1};
     std::vector<int64_t> shape_tag = {GCM_TAG_SIZE};
-    // Device addresses
+    // Device address.
     void* keyDeviceAddr = nullptr;
     void* inputDeviceAddr = nullptr;
     void* outputDeviceAddr = nullptr;
@@ -599,7 +601,7 @@ int main(int argc, char *argv[]) {
     void* yDeviceAddr = nullptr;
 
 
-    // Tensor pointers
+    // Tensor pointer.
     aclTensor* key = nullptr;
     aclTensor* input = nullptr;
     aclTensor* iv = nullptr;
@@ -608,14 +610,14 @@ int main(int argc, char *argv[]) {
     aclTensor* output = nullptr;
     aclTensor* y = nullptr;
 
-    // Construct test data (all using tensors)
-    std::vector<uint8_t> keyHostData(16, 0x11);            // key data
-    std::vector<uint8_t> inputHostData(msg_len, 0x00);         // input data
+    // Construct test data (all using tensors).
+    std::vector<uint8_t> keyHostData(16, 0x11);            // Key data.
+    std::vector<uint8_t> inputHostData(msg_len, 0x00);         // Input data.
 
     std::vector<uint8_t> ivHostData(16, 0x1f);            // iv
-    std::vector<uint32_t> opConfigHostData = {1, static_cast<uint32_t>(mode), static_cast<uint32_t>(alg_type), 1, 34, 0};          // Configure version, mode, alg_type, key_type, keyId, device_id
-    std::vector<uint8_t> outputHostData(msg_len, 0);           // output
-    std::vector<uint32_t> yHostData = {0};           // output
+    std::vector<uint32_t> opConfigHostData = {1, static_cast<uint32_t>(mode), static_cast<uint32_t>(alg_type), 1, 34, 0};          // Configure version, mode, alg_type, key_type, keyId, device_id.
+    std::vector<uint8_t> outputHostData(msg_len, 0);           // Output.
+    std::vector<uint32_t> yHostData = {0};           // Output.
 
     std::vector<uint8_t> outExpectedData(msg_len, 0);
     std::vector<uint8_t> tagHostData(16, 0);
@@ -655,22 +657,22 @@ int main(int argc, char *argv[]) {
     );
     CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnCryptoGetWorkspaceSize failed retCode: %d\n", ret); return ret);
     printf("getworkspaceSIze %d\n", workspaceSize);
-    // Allocate workspace
+    // Apply for workspace.
     void* workspaceAddr = nullptr;
     if (workspaceSize > 0) {
         ret = aclrtMalloc(&workspaceAddr, workspaceSize, ACL_MEM_MALLOC_HUGE_FIRST);
         CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("malloc workspace failed\n"); return ret);
     }
     printf("malloc workspaceSize\n");
-    // [Second phase] Execute the operator
+    // [Second phase] Execute the operator.
     ret = aclnnCrypto(workspaceAddr, workspaceSize, executor, stream);
     CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnCrypto execute failed retCode: %d\n",ret); return ret);
 
-    // ===================== 4. Synchronize stream =====================
+    // ===================== 4. Synchronize the stream =====================
     ret = aclrtSynchronizeStream(stream);
     CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("stream sync failed %d \n", ret); return ret);
 
-    // ===================== 5. Copy output to host and print =====================
+    // ===================== 5. Copy the output to the host and print it =====================
     auto outSize = GetShapeSize(shape_output);
     std::vector<uint8_t> result(outSize);
     ret = aclrtMemcpy(
@@ -723,7 +725,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // ===================== 6. Release resources =====================
+    // ===================== 6. Destroy resources =====================
     aclDestroyTensor(key);
     aclDestroyTensor(input);
     aclDestroyTensor(iv);

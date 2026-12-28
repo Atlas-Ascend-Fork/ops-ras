@@ -1,30 +1,30 @@
 # Graph Mode Adaptation Guide
 
-## Overview
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-12-16T12:51:13.092Z pushedAt=2026-12-17T06:47:53.029Z nl=2 -->
 
-If a custom operator needs to run in graph mode, the overall process is consistent with the operator development guide ([AI Core Operator Development Guide](aicore_develop_guide.md)/[AI CPU Operator Development Guide](aicpu_develop_guide.md)). Note that **aclnn adaptation is not required**; only the following deliverable adaptations are needed.
+To run a custom operator in graph mode, the overall process is consistent with the operator development guide ([AI Core Operator Development Guide](aicore_develop_guide.md)/[AI CPU Operator Development Guide](aicpu_develop_guide.md)). Note that **aclnn adaptation is not required**; only the following deliverable adaptation is needed.
 
 ```text
 ${op_name}                              # Replace with the lowercase underscore form of the actual operator name
 ├── op_host                             # Host-side implementation
-│   └── ${op_name}_infershape.cpp       # InferShape implementation, implementing operator shape inference, inferring the output shape at runtime
-├── op_graph                            # Graph fusion-related implementation
-│   ├── CMakeLists.txt                  # op_graph side cmakelist file
-│   ├── ${op_name}_graph_infer.cpp      # InferDataType file, implementing operator type inference, inferring the output dataType at runtime
-└── └── ${op_name}_proto.h              # Operator prototype definition, used for graph optimization and fusion phase operator identification
+│   └── ${op_name}_infershape.cpp       # InferShape implementation, which implements operator shape inference and infers the output shape at runtime
+├── op_graph                            # Graph fusion related implementation
+│   ├── CMakeLists.txt                  # CMakeLists file on the op_graph side
+│   ├── ${op_name}_graph_infer.cpp      # InferDataType file, which implements operator type inference and infers the output dataType at runtime
+└── └── ${op_name}_proto.h              # Operator prototype definition, used to identify the operator in the graph optimization and fusion phases
 ```
 
-This document uses the `AddExample` operator (assuming it is an AI Core operator) as an example to introduce the implementation of graph mode deliverables. The implementation for AI CPU operators entering the graph is basically similar. For complete code, refer to the `add_example` and `add_example_aicpu` directories under `examples`.
+This document uses the `AddExample` operator (assumed to be an AI Core operator) as an example to introduce the implementation of the graph entry deliverable. The graph entry implementation for AI CPU operators is basically similar. For the complete code, see `add_example` and `add_example_aicpu` in the `examples` directory.
 
 ## Shape and DataType Inference
 
-Graph mode requires two deliverables: `${op_name}_graph_infer.cpp` and `${op_name}_infershape.cpp`
+Graph mode requires two deliverables: `${op_name}_graph_infer.cpp` and `${op_name}_infershape.cpp`.
 
 **Deliverable 1: ${op_name}_infershape.cpp**
 
 The InferShape function infers the output shape based on the input shape.
 
-The example is as follows. For the complete code of the `AddExample` operator, refer to [add_example_infershape.cpp](../../../examples/add_example/op_host/add_example_infershape.cpp) under `examples/add_example/op_host`.
+The following is an example. For the complete code of the `AddExample` operator, see [add_example_infershape.cpp](../../../examples/add_example/op_host/add_example_infershape.cpp) under `examples/add_example/op_host`.
 
 ```C++
 // The AddExample operator logic is adding two numbers, so the output shape is consistent with the input shape
@@ -39,20 +39,20 @@ static ge::graphStatus InferShapeAddExample(gert::InferShapeContext* context)
     auto xShapeSize = xShape->GetDimNum();
     // Set the output DimNum
     yShape->SetDimNum(xShapeSize);
-    // Set the input Dim values to the output one by one
+    // Set the input Dim values to the output in sequence
     for (size_t i = 0; i < xShapeSize; i++) {
         int64_t dim = xShape->GetDim(i);
         yShape->SetDim(i, dim);
     }
     ....
 }
-// InferShape registration
+// inferShape registration
 IMPL_OP_INFERSHAPE(AddExample).InferShape(InferShapeAddExample);
 ```
 
 **Deliverable 2: ${op_name}_graph_infer.cpp**
 
-The InferDataType function infers the output DataType based on the input DataType. The example is as follows.
+The InferDataType function infers the output DataType based on the input DataType. The following is an example:
 
 ```C++
 // The AddExample operator logic is adding two numbers, so the output dataType is consistent with the input dataType
@@ -72,11 +72,11 @@ IMPL_OP(AddExample).InferDataType(InferDataTypeAddExample);
 
 ## Operator Prototype Configuration
 
-Graph mode invocation requires registering the operator prototype into [Graph Engine](https://www.hiascend.com/eng/cann/graph-engine) (abbreviated as GE) so that GE can identify the input, output, and attribute information of this type of operator. Registration is completed through the `REG_OP` interface. Developers need to define basic information such as the operator input, output tensor types, and quantities.
+To invoke graph mode, register the operator prototype with [Graph Engine](https://www.hiascend.com/eng/cann/graph-engine) (GE) so that GE can identify the input, output, and attribute information of this type of operator. Registration is completed through the `REG_OP` API. Developers need to define basic information such as the operator input and output tensor types and quantities.
 
 Common tensor/attribute data type examples are as follows:
 
-|Tensor Type|Attribute Type|Example|
+|Tensor Type|Type|Example|
 |-----|------|-----|
 |int64|/|DT_INT64|
 |int32|/|DT_INT32|
@@ -95,17 +95,16 @@ Common tensor/attribute data type examples are as follows:
 |/|float|Float|
 |/|list|ListInt|
 
-Basic information is as follows:
+The basic information is as follows:
 
 |Input/Output|Keyword|Example|
 |-----|------|-----|
-|Required input|INPUT|.INPUT(${name}, TensorType({input_dtype}))|
-|Optional input|OPTIONAL_INPUT|.OPTIONAL_INPUT(${name}, TensorType({optional_input_dtype}))|
+|Required Input|Input|.INPUT(${name}, TensorType({input_dtype}))|
+|Optional Input|OPTIONAL_INPUT|.OPTIONAL_INPUT(${name}, TensorType({optional_input_dtype}))|
 |Required attribute|REQUIRED_ATTR|.REQUIRED_ATTR(${name}, ${dtype})|
 |Optional attribute|ATTR|.ATTR(${name}, ${dtype}, ${default_value})|
-|Output|OUTPUT|.OUTPUT(${name}, TensorType({output_dtype}))|
-
-The sample code below shows how to register the `AddExample` operator:
+|Output|Output|.OUTPUT(${name}, TensorType({output_dtype}))|
+The following example code shows how to register the `AddExample` operator:
 
 ```CPP
 REG_OP(AddExample)
@@ -115,4 +114,4 @@ REG_OP(AddExample)
     .OP_END_FACTORY_REG(AddExample)
 ```
 
-For complete code, refer to [add_example_proto.h](../../../examples/add_example/op_graph/add_example_proto.h) under the `examples/add_example/op_graph` directory.
+For the complete code, see [add_example_proto.h](../../../examples/add_example/op_graph/add_example_proto.h) in the `examples/add_example/op_graph` directory.

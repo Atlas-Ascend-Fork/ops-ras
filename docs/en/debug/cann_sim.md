@@ -1,32 +1,34 @@
 # Introduction
 
-CANN Simulator is a SoC-level chip simulation tool designed for operator development scenarios. It analyzes the accuracy and performance data (such as instruction execution status) of AI tasks running on the AI simulator at each stage. This tool helps users perform deep performance tuning, enabling developers to obtain verification results and performance feedback nearly consistent with real chips even when real chips are unavailable or chip resources are scarce.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-12-16T12:51:02.397Z pushedAt=2026-12-17T06:47:53.026Z nl=2 -->
 
-# Main Functions
+CANN Simulator is a SoC-level chip simulation tool for operator development scenarios. It analyzes the precision and performance data (such as instruction execution status) of AI tasks running on the AI simulator at each stage. This tool helps users perform in-depth performance tuning. It enables developers to obtain verification results and performance feedback almost identical to a real chip even when the chip is unavailable or chip resources are scarce.
 
-This tool maintains binary compatibility with on-board execution (the same kernel can be executed on both the simulator and the AI processor). The main uses are as follows:
+# Functions
 
-* Accuracy simulation: Outputs bit-level accuracy results, helping users complete operator accuracy verification.
-* Performance simulation: Outputs instruction pipeline diagrams, helping users identify operator performance bottlenecks.
+This tool maintains binary compatibility with on-board execution (the same kernel can run on both the simulator and the AI processor). Its main purposes are as follows:
 
-# Preparation Before Use
+* Precision simulation: outputs bit-level precision results to assist users in completing operator precision verification.
+* Performance simulation: outputs instruction pipeline diagrams to assist users in locating operator performance bottlenecks.
 
-## Usage Constraints
+# Before Use
 
-* Recommended tool environment configuration: CPU with 16 cores or more, memory of 32 GB or more.
-* All paths mentioned in this document must ensure that the running user has read or read-write permissions.
-* For security and minimal permissions, it is recommended to use regular user permissions to execute this tool. Avoid using root or other high-privilege accounts.
-* This tool depends on the CANN software package. Before using it, install the CANN software package. Driver and firmware installation is not required. Execute the CANN set_env.sh environment variable file through the source command. For security, do not modify the environment variables involved in set_env.sh after executing the source command.
-* Users should follow the principle of least privilege. For example, files input to the tool must not be writable by other users. In some more stringent security scenarios, ensure that input files are not writable by group users.
-* This tool is a development tool and is not recommended for use in production environments.
-* The simulation function of the tool only supports single-card scenarios and cannot simulate multi-card environments. Only card 0 can be set in the code. Modifying the visible card number will cause simulation failure.
-* The simulation environment only supports AI Core computation-type operators (MC2 and HCCL type operators are not supported).
-* The CANN Simulator tool is currently in the early-access version stage and only supports the Ascend950PR chip. It is recommended that the simulator running environment be configured with a 16-core CPU and 32 GB or more memory.
-* ARM environment simulation is not supported at this time.
+## Constraints
+
+* Recommended environment configuration for the tool: 16-core CPU and 32 GB or more memory.
+* For all example paths in this document, ensure that the running user has read or read/write permission.
+* For security and least-privilege considerations, run this tool with a regular user account. Avoid using high-privilege accounts such as root.
+* This tool depends on the CANN software package. Install the CANN software package before use. Driver and firmware installation is not required. Run the set_env.sh environment variable file of CANN using the source command. For security, do not modify the environment variables in set_env.sh after running the source command.
+* Users should follow the least-privilege principle. For example, files input to the tool must not be writable by other users. In some scenarios with stricter security requirements, ensure that input files are not writable by group users.
+* This tool is a development tool and is not recommended for production environments.
+* The simulation function of the tool only supports single-device scenarios and cannot simulate multi-device environments. Only device 0 can be set in the code. Modifying the visible device ID will cause simulation failure.
+* The simulation environment only supports AI Core compute operators (MC2 and HCCL operators are not supported).
+* CANN Simulator is currently in the trial version phase and only supports the Ascend950PR chip. It is recommended to configure the simulator running environment with a 16-core CPU and 32 GB or more memory.
+* Simulation on the arm environment is not supported.
 
 ## Environment Preparation
 
-CANN Simulator is integrated in the CANN toolkit package. Complete the software package installation by following [Environment Deployment](../install/quick_install.md).
+CANN Simulator is integrated in the CANN toolkit package. Refer to [Environment Deployment](../install/quick_install.md) to complete the software package installation.
 
 # Quick Start
 
@@ -34,26 +36,26 @@ The following uses [add_examples](../../../examples/add_example/) as an example 
 
 ## Operator Compilation
 
-* Complete the add_example operator compilation and installation by following [Operator Invocation](../invocation/quick_op_invocation.md).
+* Refer to [Operator Call](../invocation/quick_op_invocation.md) to complete the operator build and installation of add_example.
 
 ```bash
-# Note: Enter the project root directory and execute the following compilation command. The command is for reference only. For details, refer to the operator invocation instructions.
+# Note: Enter the project root directory and run the following compile command. The command is for reference only. For details, see the operator call description.
 bash build.sh --pkg --soc=ascend950 --vendor_name=custom --ops=add_example
-# Install the custom operator package
+# Install the custom operator package.
 ./build_out/cann-ops-ras-${vendor_name}_linux-${arch}.run
 ```
 
-* Complete the compilation of test_aclnn_add_example.cpp by following [aclnn Invocation](../invocation/quick_op_invocation.md), and generate the executable file test_aclnn_add_example.
+* Refer to [aclnn call](../invocation/quick_op_invocation.md) to complete the compilation of test_aclnn_add_example.cpp and generate the executable file test_aclnn_add_example.
 
-## Execute Simulation Command
+## Executing Simulation Command
 
 ```bash
 cannsim record ./test_aclnn_add_example -s Ascend950 --gen-report
 ```
 
-The simulation tool execution log files are in the examples/add_example/examples/build/bin/cannsim_* directory. The execution log file is cannsim.log.
+The simulation tool execution log file is in the examples/add_example/examples/build/bin/cannsim_* directory. The execution log file is cannsim.log.
 
-From the simulation tool log file, you can see the print information in the sample:
+The print information in the example can be seen from the simulation tool log file:
 
 ```bash
 mean result[0] is: 2.000000
@@ -62,17 +64,17 @@ mean result[2] is: 2.000000
 ...
 ```
 
-## View Performance Pipeline
+## Viewing Performance Pipeline File
 
-The simulation performance pipeline files are in the `examples/add_example/examples/build/bin/cannsim_*/report/results/kernel_*/core_*` directory of this project. The pipeline-related file is:
+The simulation performance pipeline file is in the `examples/add_example/examples/build/bin/cannsim_*/report/results/kernel_*/core_*` directory of this project. The pipeline-related files are:
 
 ```bash
 trace_core0.json
 ```
 
-Enter "chrome://tracing" in the Chrome browser and drag the generated instruction pipeline diagram file (trace_core0.json) to the blank area to open it. For specific parameter descriptions, refer to the "Simulation Result Analysis" section.
+Enter "chrome://tracing" in the Chrome browser, and drag the generated instruction pipeline diagram file (trace_core0.json) to the blank area to open it. For parameter details, see the "Simulation Result Parsing" section.
 
-# Simulation Execution Instructions
+# Simulation Execution
 
 ## Command Function
 
@@ -82,23 +84,23 @@ Execute the application in the simulation environment.
 
 cannsim record [options] user_app
 
-## Parameter Description
+## Parameters
 
-Table 1 Simulation Execution Parameter Description
+Table 1 Simulation execution parameters
 
 |Parameter|Required/Optional|Description|
 | --- | --- | --- |
-|-s or --soc-version | Required | Specify the target chip version for simulation (for example: Ascend950).|
-|-o or --output | Optional | The path where the generated files are stored. It can be configured as an absolute path or a relative path, and the user executing the tool must have read-write permissions. If the path is not specified, data is saved in the current directory by default.|
-|-g or --gen-report | Optional | Enable automatic analysis after simulation completion and generate an analysis report. By default, automatic analysis is not enabled.|
-|-u or --user-option | Optional | User-defined operator parameters, which are passed to the operator program as command-line options.|
-|-n or --core-id | Optional | AI Cores for which logs are enabled during simulation. The format is the same as that of report -n: 'all', '0-2,12-14', '5'. All cores are enabled by default. When -g is used and this parameter is not specified, it falls back to core 0.|
-|user_app|Required|Operator program or command to be run (for example, ./app, python train.py, bash run.sh).|
+|-s or --soc-version | Required | Specifies the target chip version to simulate (for example, Ascend950).|
+|-o or --output | Optional | Path where the generated files are stored. It can be configured as an absolute path or a relative path, and the user running the tool must have read/write permission. If the path is not specified, data is saved in the current directory by default.|
+|-g or --gen-report | Optional | Enables automatic parsing after simulation is complete and generates an analysis report. Automatic parsing is disabled by default.|
+|-u or --user-option | Optional | User-defined operator parameters, passed to the operator program as command line options.|
+|-n or --core-id | Optional | AI Core for which logs are enabled during simulation. The format is the same as report -n: 'all', '0-2,12-14', '5'. All cores are enabled by default. When used with -g and not specified, it falls back to core 0.|
+|user_app|Required|Operator program or command to run (for example, ./app, python train.py, bash run.sh).|
 
-## Usage Example
+## Example
 
 1. Complete operator development and compilation.
-2. Execute the simulation command. Refer to the following usage examples:
+2. Execute the simulation command. Refer to the following usage example.
 
     ```bash
     # Method 1: Enable simulation and save the output to the ./output directory. /path/to/app is the operator program.
@@ -108,7 +110,7 @@ Table 1 Simulation Execution Parameter Description
     $ cannsim record /path/to/app -o ./output -s Ascend950 --gen-report
     ```
 
-3. After the command completes, a folder named "cannsim_{timestamp}_${user_app}" is generated in the default path or the specified "output" directory. The structure example is as follows:
+3. After the command is complete, a folder named "cannsim_{timestamp}_${user_app}" is generated in the default path or the specified "output" directory. The structure example is as follows:
 
     ```text
     ├─cannsim_{timestamp}_${user_app}
@@ -136,9 +138,9 @@ Table 1 Simulation Execution Parameter Description
     │   └── stars_log0_1.dump
     ```
 
-4. You can obtain the operator execution results and compare the accuracy. An example is as follows:
+4. The user can obtain the operator execution result and perform precision comparison. The result example is as follows.
 
-    The following output is only an example of the Ascend C single-operator direct invocation accuracy comparison result. It may vary slightly depending on the version. Please refer to the actual output.
+    The following output is only an example of the precision comparison result of Ascend C single-operator direct call. It may vary slightly by version. Use the actual output as the standard.
 
     ```bash
     INFO:root:[INFO] compare data case[ case001]
@@ -147,9 +149,9 @@ Table 1 Simulation Execution Parameter Description
     INFO:root:[' case001', 0, 65536, 'Success']
     ```
 
-5. View the operator instruction pipeline diagram. Refer to the simulation result analysis section.
+5. View the operator instruction pipeline diagram. Refer to Simulation Result Parsing.
 
-# Simulation Result Analysis Instructions
+# Simulation Result Parsing
 
 ## Command Function
 
@@ -159,31 +161,31 @@ Generate a visualized instruction pipeline diagram.
 
 cannsim report [options]
 
-## Parameter Description
+## Parameters
 
-Table 1 Simulation Result Analysis Parameter Description
+Table 1 Simulation result parsing parameters
 
 |Parameter | Required/Optional | Description|
 | --- | --- | --- |
-|-e or --export | Required | Simulation execution result directory, specified at the cannsim_{timestamp}_${user_app} level. It can be configured as an absolute path or a relative path, and the execution user must have read-write permissions.|
-|-o or --output | Optional | Instruction pipeline output directory. It can be configured as an absolute path or a relative path, and the execution user must have read-write permissions. If no path is specified, it defaults to the export directory.|
-|-n or --core-id | Optional | Specify the core ID for generating the instruction pipeline. Supported formats: 'all', '0-2,12-14', '5'. If not specified, the instruction pipeline for core 0 is generated by default.|
-|-f or --object-file | Optional | Device object file path, used to assist in report generation.|
+|-e or --export | Required | Simulation execution result directory, specified to the cannsim_{timestamp}_${user_app} level. It can be configured as an absolute path or a relative path, and the running user must have read/write permission.|
+|-o or --output | Optional | Output directory of the instruction pipeline diagram. It can be configured as an absolute path or a relative path, and the running user must have read/write permission. If the path is not specified, it is the same as the export directory by default.|
+|-n or --core-id | Optional | Specifies the core ID for generating the instruction pipeline. Supported formats: 'all', '0-2,12-14', '5'. If not specified, the instruction pipeline of core 0 is generated by default.|
+|-f or --object-file | Optional | Device object file path, used to assist in generating the report.|
 
-## Usage Example
+## Example
 
-1. Execute operator simulation by following the simulation execution instructions, and compare the output example to ensure the corresponding results are correct.
-2. Execute the simulation result analysis command. Refer to the following execution example.
+1. Refer to simulation execution, run operator simulation, and compare the output example to ensure the corresponding result is executed correctly.
+2. Execute the simulation result parsing command. Refer to the following execution example.
 
     ```bash
-    Generate a performance analysis report in the current directory (default: analyze only core 0)
+    Generate a performance analysis report under the current directory (only core 0 is analyzed by default).
     cannsim report -e /path/to/cannsim_{timestamp}_${user_app}
 
-    Generate performance analysis reports for core 0, core 1, core 11, and core 12 in the specified directory
+    Generate performance analysis reports for core 0, core 1, core 11, and core 12 under the specified directory.
     cannsim report -e /path/to/cannsim_{timestamp}_${user_app} -o /path/to/report -n '0-1, 11-12'
     ```
 
-3. After the command execution completes, the corresponding pipeline files are generated in the output configured directory. The file format is JSON. The output result example is as follows:
+3. After the command is executed, the corresponding pipeline file is generated under the directory configured by output. The file format is json. The output result example is as follows:
 
     ```text
     trace_core0.json
@@ -191,25 +193,24 @@ Table 1 Simulation Result Analysis Parameter Description
     ...
     ```
 
-4. View simulation results
-    Enter "chrome://tracing" in the Chrome browser and drag the generated instruction pipeline diagram file (trace.json) to the blank area to open it. Use keyboard shortcuts (W: zoom in, S: zoom out, A: move left, D: move right) to view the results.
-    ![Instruction Pipeline Diagram](../figures/Instruction_pipeline.png)
+4. View simulation result.
+    Enter "chrome://tracing" in the Chrome browser, and drag the generated instruction pipeline diagram file (trace.json) to the blank area to open it. Enter the shortcut keys on the keyboard (W: zoom in, S: zoom out, A: move left, D: move right) to view it.
+    ![instruction pipeline diagram](../figures/instruction_pipeline_diagram.png)
 
-    Table 2 Key Field Description
+    Table 2 Key field description
 
-    |Field Name|Field Meaning|
+    |Field|Field meaning|
     | --- | --- |
-    |VECTOR|Vector computation unit.|
-    |SCALAR|Scalar computation unit.|
-    |Cube|Matrix multiplication computation unit.|
-    |MTE1|Data transfer pipeline; data transfer direction: L1 ->{L0A/L0B, UBUF}.|
-    |MTE2|Data transfer pipeline; data transfer direction: {DDR/GM, L2} ->{L1, L0A/B, UBUF}.|
-    |MTE3|Data transfer pipeline; data transfer direction: UBUF -> {DDR/GM, L2, L1}, L1->{DDR/L2}.|
-    |FIXP|Data transfer pipeline; data transfer direction: FIXPIPE L0C -> OUT/L1. (Only the Atlas A2 products support the display.) |
+    |VECTOR|Vector operation unit.|
+    |SCALAR|Scalar operation unit.|
+    |Cube|Matrix multiplication operation unit.|
+    |MTE1|Data transfer pipeline. Data transfer direction: L1 -> {L0A/L0B, UBUF}.|
+    |MTE2|Data transfer pipeline. Data transfer direction: {DDR/GM, L2} -> {L1, L0A/B, UBUF}.|
+    |MTE3|Data transfer pipeline. Data transfer direction: UBUF -> {DDR/GM, L2, L1}, L1 -> {DDR/L2}.|
+    |FIXP|Data movement pipeline. The data movement direction is: FIXPIPE L0C -> OUT/L1. (Only Atlas A2 products support display.)|
     |FLOWCTRL|Control flow instruction.|
-    |ICACHELOAD|View ICache misses.|
-
-# Query Help Information
+    |ICACHELOAD|View the missed ICache.|
+# Querying Help Information
 
 ## Command Function
 
@@ -223,32 +224,32 @@ Query tool help information:
 cannsim --help
 ```
 
-Query tool record subcommand help information:
+Query the help information of the record subcommand of the tool:
 
 ```bash
 cannsim record --help
 ```
 
-Query tool report subcommand help information:
+Query the help information of the report subcommand of the tool:
 
 ```bash
 cannsim report --help
 ```
 
-## Parameter Description
+## Parameters
 
 None
 
-## Usage Example
+## Example
 
 1. Log in to the Host-side server.
-2. Execute the following command.
+2. Run the following command.
 
     ```bash
     cannsim --help
     ```
 
-## Output Description
+## Outputs
 
 ```text
 Usage: cannsim [OPTIONS] COMMAND [ARGS]...
@@ -274,4 +275,5 @@ Options:
 Commands:
 record  Run user application in AscendOps simulation environment.
 report  Command-line interface for generating performance reports.
+
 ```
