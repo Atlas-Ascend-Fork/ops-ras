@@ -50,7 +50,7 @@
   <tr>
     <td>可靠性</td>
     <td><a href="../../reliability/obfuscation_setup">obfuscation_setup</a></td>
-    <td>-</td>
+    <td>√</td>
     <td>√</td>
     <td>√</td>
     <td>-</td>
@@ -69,3 +69,5 @@
   </tr>
 </tbody>
 </table>
+
+> - **AI CPU 算子实现归属**：算子的 AI CPU 实现位于其目录下的 `op_kernel_aicpu/`，是否进入内置包由 `cmake/config/aicpu_builtin_package_manifest.cmake` 逐算子控制；未列入清单时继续使用 canndev 内置实现。在 CANN 与 canndev 中均无图模式算子原型的算子不提供图模式调用，`op_graph` 列保持“-”。

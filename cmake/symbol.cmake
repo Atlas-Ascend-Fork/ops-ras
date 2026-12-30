@@ -419,6 +419,12 @@ function(gen_aicpu_kernel_symbol enable_built_in)
     list(APPEND ALL_OBJECTS $<TARGET_OBJECTS:${tgt}>)
   endforeach()
 
+  # 部分算子的 kernel 依赖外部库（如 crypto 依赖 OpenSSL），由算子 CMakeLists 登记。
+  get_property(AICPU_KERNEL_EXTRA_LINK_LIBS GLOBAL PROPERTY AICPU_KERNEL_EXTRA_LINK_LIBS)
+  if(AICPU_KERNEL_EXTRA_LINK_LIBS)
+    message(STATUS "Extra link libs for libras_aicpu_kernels.so: ${AICPU_KERNEL_EXTRA_LINK_LIBS}")
+  endif()
+
   message(STATUS "Linking libras_aicpu_kernels.so with ARM toolchain: ${ARM_CXX_COMPILER}")
   message(STATUS "Objects: ${ALL_OBJECTS}")
   message(STATUS "Output: ${ARM_SO_OUTPUT}")
@@ -434,6 +440,7 @@ function(gen_aicpu_kernel_symbol enable_built_in)
       -Wl,--exclude-libs=libbase_ascend_protobuf.a
       -Wl,-z,now
       -s
+      ${AICPU_KERNEL_EXTRA_LINK_LIBS}
       -o ${ARM_SO_OUTPUT}
     DEPENDS ${AICPU_CUST_OBJ_TARGETS}
     COMMENT "Linking libras_aicpu_kernels.so using ARM toolchain"
@@ -606,6 +613,13 @@ function(gen_norm_symbol)
   gen_tf_plugin_symbol()
 
   gen_aicpu_const_symbol()
+
+  # 内置包同样产出 AICPU 算子信息库与 kernel .so；
+  # 具体哪些算子进入内置包由 cmake/config/aicpu_builtin_package_manifest.cmake 逐算子门控。
+  if(NOT NO_AICPU AND ENABLE_PACKAGE)
+    gen_aicpu_json_symbol(TRUE)
+    gen_aicpu_kernel_symbol(TRUE)
+  endif()
 endfunction()
 
 function(gen_cust_symbol)

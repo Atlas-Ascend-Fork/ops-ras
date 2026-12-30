@@ -185,6 +185,54 @@ function(add_opapi_modules)
   endif()
 endfunction()
 
+# determine whether aicpu kernels skip the processing.
+function(skip_aicpu_kernel op_type ascend_op_name)
+  set(SKIP_AICPU_FLAG FALSE PARENT_SCOPE)
+
+  if(NO_AICPU)
+    message(STATUS "disable aicpu kernel ${op_type}, skip it.")
+    set(SKIP_AICPU_FLAG TRUE PARENT_SCOPE)
+    return()
+  endif()
+
+  if(NOT "${ascend_op_name}" STREQUAL "")
+    set(_ascend_op_name_tmp "${ascend_op_name}")
+    separate_arguments(_ascend_op_name_tmp)
+
+    list(FIND _ascend_op_name_tmp "${op_type}" _index)
+    if(_index EQUAL -1)
+      message(STATUS "[${op_type}] skipped, not in ascend_op_name list: ${ascend_op_name}")
+      set(SKIP_AICPU_FLAG TRUE PARENT_SCOPE)
+      return()
+    else()
+      message(STATUS "[${op_type}] selected, in ascend_op_name list: ${ascend_op_name}")
+    endif()
+  endif()
+
+endfunction()
+
+# AICPU built-in package manifest: check whether <op_name> is allowed into the built-in package.
+# Only gates device-side AICPU packaging (op_def/json + kernel .so); UT is not affected.
+# ENABLE_CUSTOM bypasses the manifest.
+# Sets _AICPU_BUILTIN_PKG_ALLOWED (TRUE/FALSE) in the caller's scope.
+function(check_aicpu_builtin_pkg_allowed op_name)
+  set(_allowed FALSE)
+  if(AICPU_BUILTIN_PACKAGE_FORCE_ALL)
+    set(_allowed TRUE)
+  else()
+    foreach(_entry ${AICPU_BUILTIN_PACKAGE_MANIFEST})
+      if(_entry STREQUAL "${op_name}=ON")
+        set(_allowed TRUE)
+        break()
+      endif()
+    endforeach()
+  endif()
+  if(_allowed)
+    message(STATUS "[${op_name}] allowed in AICPU built-in package by manifest")
+  endif()
+  set(_AICPU_BUILTIN_PKG_ALLOWED ${_allowed} PARENT_SCOPE)
+endfunction()
+
 function(add_aicpu_kernel_modules)
   message(STATUS "add_aicpu_kernel_modules")
   if(NOT TARGET ${OPHOST_NAME}_aicpu_obj)

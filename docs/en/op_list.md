@@ -50,7 +50,7 @@ All operator categories and operator lists provided by the project are as follow
   <tr>
     <td>Reliability</td>
     <td><a href="../../reliability/obfuscation_setup">obfuscation_setup</a></td>
-    <td>-</td>
+    <td>√</td>
     <td>√</td>
     <td>√</td>
     <td>-</td>
@@ -69,3 +69,5 @@ All operator categories and operator lists provided by the project are as follow
   </tr>
 </tbody>
 </table>
+
+> - **AI CPU implementation ownership**: An operator's AI CPU implementation lives in its `op_kernel_aicpu/` directory; whether it enters the built-in package is controlled per operator by `cmake/config/aicpu_builtin_package_manifest.cmake`, and operators not listed keep using the canndev built-in implementation. Operators without a graph-mode prototype in CANN or canndev provide no graph-mode invocation and keep "-" in the `op_graph` column.
