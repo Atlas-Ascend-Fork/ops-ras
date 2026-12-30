@@ -34,3 +34,10 @@
 |  ACL_FLOAT6_E2M3  |       FLOAT6_E2M3        |
 |  ACL_FLOAT4_E2M1  |       FLOAT4_E2M1        |
 |  ACL_FLOAT4_E1M2  |       FLOAT4_E1M2        |
+|   ACL_HIFLOAT4    |         HIFLOAT4         |
+| ACL_HIFLOAT4_SCALE |      HIFLOAT4_SCALE      |
+
+> 说明：
+>
+> - ACL\_DT\_UNDEFINED表示数据类型未定义，不作为表中的数据类型使用。
+> - 不同产品支持的数据类型有差异，请以具体算子文档描述为准。
