@@ -60,7 +60,7 @@ All operator categories and operator lists provided by the project are as follow
   <tr>
     <td>Reliability</td>
     <td><a href="../../reliability/obfuscation_calculate">obfuscation_calculate</a></td>
-    <td>-</td>
+    <td>√</td>
     <td>√</td>
     <td>√</td>
     <td>-</td>

@@ -25,6 +25,7 @@ unset(AICPU_CUST_OBJ_TARGETS CACHE)
 set(AICPU_BUILTIN_PACKAGE_MANIFEST
   # 需要让 ops-ras 的 AICPU 实现进入内置包时，在此添加 "<op_name>=ON"。
   "obfuscation_setup=ON"
+  "obfuscation_calculate=ON"
 )
 
 foreach(_entry ${AICPU_BUILTIN_PACKAGE_MANIFEST})

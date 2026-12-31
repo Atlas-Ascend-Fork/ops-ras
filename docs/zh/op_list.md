@@ -60,7 +60,7 @@
   <tr>
     <td>可靠性</td>
     <td><a href="../../reliability/obfuscation_calculate">obfuscation_calculate</a></td>
-    <td>-</td>
+    <td>√</td>
     <td>√</td>
     <td>√</td>
     <td>-</td>
