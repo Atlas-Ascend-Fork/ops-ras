@@ -40,7 +40,7 @@
   <tr>
     <td>可靠性</td>
     <td><a href="../../reliability/crypto">crypto</a></td>
-    <td>-</td>
+    <td>√</td>
     <td>√</td>
     <td>√</td>
     <td>-</td>

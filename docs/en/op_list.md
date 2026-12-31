@@ -40,7 +40,7 @@ All operator categories and operator lists provided by the project are as follow
   <tr>
     <td>Reliability</td>
     <td><a href="../../reliability/crypto">crypto</a></td>
-    <td>-</td>
+    <td>√</td>
     <td>√</td>
     <td>√</td>
     <td>-</td>

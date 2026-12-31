@@ -26,6 +26,9 @@ set(AICPU_BUILTIN_PACKAGE_MANIFEST
   # 需要让 ops-ras 的 AICPU 实现进入内置包时，在此添加 "<op_name>=ON"。
   "obfuscation_setup=ON"
   "obfuscation_calculate=ON"
+  # crypto 依赖 OpenSSL（见 cmake/modules/Findcrypto.cmake）；
+  # 确认 device 侧 aarch64 libcrypto 可用后再打开：
+  # "crypto=ON"
 )
 
 foreach(_entry ${AICPU_BUILTIN_PACKAGE_MANIFEST})
